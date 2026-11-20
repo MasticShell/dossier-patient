@@ -1,6 +1,7 @@
 # Dossier patient — Urgences
 
 Application web monopage autonome (un seul fichier HTML/CSS/JS) destinée au suivi rapide des dossiers patients en médecine d'urgence, compatible PC, téléphone et tablette. L'interface applique les spécifications ergonomiques et design Material Design 3 et fonctionne intégralement hors ligne, sans base de données externe ni installation.
+Elle permet de pallier les limites de certains logiciels hospitaliers (pertes de saisie, déconnexions rapides après inactivité) en préparant ses notes dans une interface légère et hors ligne avant de les copier-coller dans le DPI en fin de première vue.
 
 ## Avertissement
 
