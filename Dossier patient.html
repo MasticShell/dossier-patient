@@ -8,6 +8,7 @@
 <style>
 /* ===== TOKENS MATERIAL DESIGN 3 : MODE CLAIR ===== */
 :root, [data-theme="light"] {
+  color-scheme: light;
   --md-primary: #0b57d0;
   --md-on-primary: #ffffff;
   --md-primary-container: #d3e3fd;
@@ -68,6 +69,7 @@
 
 /* ===== TOKENS MATERIAL DESIGN 3 : MODE SOMBRE ===== */
 [data-theme="dark"] {
+  color-scheme: dark;
   --md-primary: #a8c7fa;
   --md-on-primary: #062e6f;
   --md-primary-container: #0842a0;
@@ -112,6 +114,7 @@
 
 /* ===== TOKENS MATERIAL DESIGN 3 : MODE AMOLED ===== */
 [data-theme="amoled"] {
+  color-scheme: dark;
   --md-primary: #a8c7fa;
   --md-on-primary: #041e49;
   --md-primary-container: #0b3880;
@@ -782,26 +785,74 @@ button {
   border-radius: var(--md-shape-full);
   background: var(--md-success-container);
   color: var(--md-on-success-container);
+  border: 1px solid transparent;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.2s var(--md-easing), color 0.2s var(--md-easing), border-color 0.2s var(--md-easing);
+}
+
+.status-pill:hover {
+  filter: brightness(0.96);
+}
+
+.status-pill.syncing {
+  background: var(--md-warning-container);
+  color: var(--md-on-warning-container);
+  border-color: var(--md-warning-border);
+}
+
+.status-pill.synced {
+  background: var(--md-success-container);
+  color: var(--md-on-success-container);
+  border-color: transparent;
 }
 
 .status-pill.error {
   background: var(--md-error-container);
   color: var(--md-on-error-container);
+  border-color: var(--md-error);
 }
 
 .status-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--md-success-border);
+  flex-shrink: 0;
+  transition: background-color 0.2s var(--md-easing);
+}
+
+.status-pill.syncing .status-dot {
+  background: var(--md-warning-border);
+  animation: syncPulse 0.9s ease-in-out infinite;
 }
 
 .status-pill.error .status-dot {
   background: var(--md-error);
+  animation: none;
+}
+
+.status-label-short {
+  display: none;
+}
+
+@keyframes syncPulse {
+  0% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgba(230, 124, 0, 0.65);
+  }
+  60% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 6px rgba(230, 124, 0, 0);
+  }
+  100% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgba(230, 124, 0, 0);
+  }
 }
 
 .content {
@@ -1255,94 +1306,869 @@ button {
   opacity: 0.7;
 }
 
-/* Vue globale */
-.overview-grid {
+/* ===== ÉDITEUR WORDPAD / MARKDOWN WYSIWYG ===== */
+.rich-editor {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-content: start;
-  padding-right: 4px;
-  touch-action: pan-y;
-}
-
-.overview-card {
-  background: var(--md-surface-container-low);
-  border-radius: var(--md-shape-lg);
-  padding: 12px 14px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  border: 1px solid var(--md-surface-container-highest);
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-lg);
+  overflow: hidden;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.overview-card.allergy-active {
-  background: var(--md-allergy-bg);
-  border-color: var(--md-allergy-border);
+.rich-editor:focus-within {
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 2px rgba(11, 87, 208, 0.22);
 }
 
-.overview-card.allergy-clear {
-  border-color: var(--md-success-border);
-}
-
-.overview-card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.overview-card-actions {
+.rich-toolbar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 5px 8px;
+  background: var(--md-surface-container-low);
+  border-bottom: 1px solid var(--md-surface-container-highest);
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
 }
 
-.overview-card-title {
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--md-primary);
+.rich-toolbar::-webkit-scrollbar {
+  display: none;
 }
 
-.overview-card.allergy-active .overview-card-title {
-  color: var(--md-error);
-}
-
-.overview-card.allergy-clear .overview-card-title {
-  color: var(--md-success-border);
-}
-
-.overview-open-btn {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--md-on-surface-variant);
-  padding: 3px 8px;
+.rt-btn {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 6px;
   border-radius: var(--md-shape-sm);
+  color: var(--md-on-surface-variant);
+  font-size: 12.5px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.12s var(--md-easing), color 0.12s var(--md-easing);
 }
 
-.overview-open-btn:hover {
+.rt-btn:hover {
   background: var(--md-surface-container-high);
   color: var(--md-on-surface);
 }
 
-.overview-textarea {
-  width: 100%;
-  min-height: 74px;
-  resize: vertical;
-  padding: 10px 12px;
-  background: var(--md-surface);
-  border: 1px solid var(--md-outline-variant);
-  border-radius: var(--md-shape-md);
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--md-on-surface);
-  outline: none;
+.rt-btn.active {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
 }
 
-.overview-textarea:focus {
+.rt-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--md-outline-variant);
+  opacity: 0.5;
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.rich-body {
+  flex: 1;
+  min-height: 140px;
+  overflow-y: auto;
+  padding: 14px 16px;
+  outline: none;
+  color: var(--md-on-surface);
+  font-size: 14.5px;
+  line-height: 1.6;
+  word-break: break-word;
+  position: relative;
+}
+
+.rich-body[data-empty="true"]::before {
+  content: attr(data-placeholder);
+  color: var(--md-on-surface-variant);
+  opacity: 0.65;
+  pointer-events: none;
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+}
+
+/* Typographie Markdown partagée (édition & lecture) */
+.md-render p {
+  margin: 0;
+}
+
+.md-render p + p,
+.md-render p + ul,
+.md-render p + ol,
+.md-render ul + p,
+.md-render ol + p,
+.md-render ul + ul,
+.md-render ol + ol {
+  margin-top: 0.55em;
+}
+
+.md-render h2 {
+  font-size: 1.12em;
+  font-weight: 700;
+  margin: 0.5em 0 0.25em;
+  color: var(--md-on-surface);
+}
+
+.md-render h3 {
+  font-size: 1.03em;
+  font-weight: 700;
+  margin: 0.45em 0 0.2em;
+  color: var(--md-primary);
+}
+
+.md-render h2:first-child,
+.md-render h3:first-child {
+  margin-top: 0;
+}
+
+.md-render ul,
+.md-render ol {
+  margin: 0.2em 0;
+  padding-left: 1.35em;
+}
+
+.md-render li {
+  margin: 0.14em 0;
+}
+
+.md-render ul.md-checklist {
+  list-style: none;
+  padding-left: 2px;
+}
+
+.md-render li.md-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0.2em 0;
+}
+
+.md-render .md-check-box {
+  width: 15px;
+  height: 15px;
+  margin: 3px 0 0;
+  accent-color: var(--md-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.md-render li.md-check-item.is-checked > .md-check-text {
+  text-decoration: line-through;
+  opacity: 0.68;
+}
+
+.md-render .md-check-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.md-render hr {
+  border: none;
+  border-top: 1px solid var(--md-outline-variant);
+  margin: 0.7em 0;
+}
+
+.md-render s {
+  opacity: 0.75;
+}
+
+/* ===== ALLERGIES SÉPARÉES (MÉDICAMENTEUSES VS ALIM./ENV.) ===== */
+.allergy-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+.allergy-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--md-shape-lg);
+  background: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-variant);
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  transition: background-color 0.15s var(--md-easing), border-color 0.15s var(--md-easing);
+}
+
+.allergy-block.med.is-alert {
+  background: var(--md-allergy-bg);
+  border-color: var(--md-allergy-border);
+  box-shadow: inset 0 0 0 1px var(--md-allergy-border);
+}
+
+.allergy-block.med.is-clear {
+  border-color: var(--md-success-border);
+}
+
+.allergy-block.other {
+  background: var(--md-surface-container-low);
+  border-color: var(--md-outline-variant);
+}
+
+.allergy-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.allergy-block-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.allergy-block-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--md-on-surface);
+}
+
+.allergy-block.med.is-alert .allergy-block-title {
+  color: var(--md-error);
+}
+
+.allergy-block.med.is-clear .allergy-block-title {
+  color: var(--md-success-border);
+}
+
+.allergy-subtag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--md-shape-full);
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+}
+
+.allergy-block.med.is-alert .allergy-subtag {
+  background: var(--md-error-container);
+  color: var(--md-on-error-container);
+}
+
+.allergy-read-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.allergy-read-sub {
+  padding: 8px 10px;
+  border-radius: var(--md-shape-md);
+  background: var(--md-surface);
+  border: 1px solid var(--md-surface-container-highest);
+}
+
+.allergy-read-sub.med-alert {
+  background: var(--md-allergy-bg);
+  border-color: var(--md-allergy-border);
+}
+
+.allergy-read-sub.med-clear {
+  border-color: var(--md-success-border);
+  color: var(--md-on-success-container);
+  background: var(--md-success-container);
+}
+
+.allergy-read-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  color: var(--md-on-surface-variant);
+  margin-bottom: 3px;
+}
+
+.allergy-read-sub.med-alert .allergy-read-label {
+  color: var(--md-error);
+}
+
+.allergy-read-sub.med-clear .allergy-read-label {
+  color: var(--md-on-success-container);
+}
+
+.allergy-read-muted {
+  font-style: italic;
+  color: var(--md-on-surface-variant);
+  font-size: 13px;
+}
+
+/* ===== VUE GLOBALE — OPTION A (SYNTHÈSE COMPACTE + ÉDITION AU CLIC) ===== */
+.overview-flow {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 4px 18px 0;
+  touch-action: pan-y;
+}
+
+.ov-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.ov-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--md-on-surface-variant);
+}
+
+.ov-toggle-btn {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--md-shape-full);
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface-variant);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.ov-toggle-btn:hover {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+}
+
+.ov-toggle-btn.active {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  border-color: transparent;
+}
+
+/* Bandeau Constantes compact */
+.ov-vitals-wrap {
+  background: var(--md-surface-container-low);
+  border: 1px solid var(--md-surface-container-highest);
+  border-radius: var(--md-shape-lg);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ov-vitals-wrap.is-empty {
+  border-style: dashed;
+  border-color: var(--md-outline-variant);
+}
+
+.ov-vitals-wrap.is-open {
+  border-style: solid;
   border-color: var(--md-primary);
+  background: var(--md-surface-container);
+  padding: 11px 13px;
+}
+
+.ov-vitals-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  color: var(--md-on-surface);
+  padding: 2px 0;
+}
+
+.ov-vitals-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ov-vital-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--md-shape-sm);
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline-variant);
+  font-size: 12.5px;
+}
+
+.ov-vital-pill strong {
+  color: var(--md-primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ov-vital-pill span {
+  font-weight: 650;
+  color: var(--md-on-surface);
+}
+
+.ov-vitals-placeholder {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--md-on-surface-variant);
+}
+
+.ov-vitals-action {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--md-primary);
+  padding: 3px 9px;
+  border-radius: var(--md-shape-full);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  flex-shrink: 0;
+}
+
+/* Bandeau alerte allergie médicamenteuse */
+.ov-alert-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--md-shape-lg);
+  background: var(--md-allergy-bg);
+  border: 1px solid var(--md-allergy-border);
+  border-left: 4px solid var(--md-error);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  flex-shrink: 0;
+  transition: filter 0.15s;
+}
+
+.ov-alert-banner:hover {
+  filter: brightness(0.98);
+}
+
+.ov-alert-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.ov-alert-title {
+  font-size: 11.5px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--md-error);
+  margin-bottom: 3px;
+}
+
+.overview-alert-body {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--md-on-surface);
+}
+
+/* Cartes de rubriques remplies (1 colonne) */
+.ov-card {
+  background: var(--md-surface-container-low);
+  border: 1px solid var(--md-surface-container-highest);
+  border-radius: var(--md-shape-lg);
+  padding: 11px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+  transition: border-color 0.15s var(--md-easing), background-color 0.15s var(--md-easing), box-shadow 0.15s var(--md-easing);
+}
+
+.ov-card:hover {
+  border-color: var(--md-outline);
+  background: var(--md-surface-container);
+}
+
+.ov-card.is-editing {
+  cursor: default;
+  background: var(--md-surface-container);
+  border-color: var(--md-primary);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  padding: 13px 15px 15px;
+  gap: 10px;
+}
+
+.ov-card.allergy-active {
+  background: var(--md-allergy-bg);
+  border-color: var(--md-allergy-border);
+}
+
+.ov-card.allergy-clear {
+  border-color: var(--md-success-border);
+}
+
+.ov-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ov-card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  color: var(--md-primary);
+}
+
+.ov-card.allergy-active .ov-card-title {
+  color: var(--md-error);
+}
+
+.ov-card.allergy-clear .ov-card-title {
+  color: var(--md-success-border);
+}
+
+.ov-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ov-btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--md-shape-full);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--md-on-surface-variant);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.ov-btn:hover {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+}
+
+.ov-btn.done-btn {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  padding: 0 12px;
+}
+
+.ov-btn.done-btn:hover {
+  filter: brightness(0.94);
+}
+
+.ov-card-body {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--md-on-surface);
+}
+
+/* Lignes compactes (mode Afficher vides) */
+.ov-empty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: var(--md-shape-md);
+  border: 1px dashed var(--md-outline-variant);
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  font-size: 13px;
+  font-weight: 550;
+  text-align: left;
+  width: 100%;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.ov-empty-row:hover {
+  background: var(--md-surface-container-low);
+  border-color: var(--md-primary);
+  color: var(--md-on-surface);
+}
+
+.ov-empty-row small {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+/* Plateau des puces + Rubrique (mode Synthèse) */
+.ov-chips-tray {
+  margin-top: 2px;
+  padding: 12px 14px;
+  border-radius: var(--md-shape-lg);
+  background: var(--md-surface-container-low);
+  border: 1px dashed var(--md-outline-variant);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ov-welcome {
+  font-size: 13.5px;
+  color: var(--md-on-surface-variant);
+  margin: 0 0 2px;
+}
+
+.ov-tray-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--md-on-surface-variant);
+}
+
+.ov-chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ov-add-chip,
+.ov-quick-chip {
+  height: 31px;
+  padding: 0 12px;
+  border-radius: var(--md-shape-full);
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+}
+
+.ov-add-chip:hover {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  border-color: transparent;
+}
+
+.ov-add-chip:active,
+.ov-quick-chip:active {
+  transform: scale(0.97);
+}
+
+.ov-quick-chip {
+  background: var(--md-success-container);
+  color: var(--md-on-success-container);
+  border-color: var(--md-success-border);
+}
+
+.ov-quick-chip:hover {
+  filter: brightness(0.96);
+}
+
+/* ===== MODALE PARAMÈTRES ===== */
+.segmented-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  height: 38px;
+  padding: 0 10px;
+  border-radius: var(--md-shape-md);
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.seg-btn:hover {
+  background: var(--md-surface-container-high);
+}
+
+.seg-btn.active {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  border-color: var(--md-primary);
+  font-weight: 700;
+}
+
+.settings-note {
+  font-size: 12px;
+  color: var(--md-on-surface-variant);
+  margin: 7px 0 0;
+  line-height: 1.4;
+}
+
+.settings-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.settings-sec-head h4 {
+  margin: 0;
+}
+
+.btn-link-sm {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--md-primary);
+  padding: 3px 9px;
+  border-radius: var(--md-shape-full);
+}
+
+.btn-link-sm:hover {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.tab-order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  user-select: none;
+}
+
+.tab-order-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--md-shape-md);
+  background: var(--md-surface-container-low);
+  border: 1px solid var(--md-surface-container-highest);
+  transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+}
+
+.tab-order-row.dragging {
+  opacity: 0.45;
+  border-color: var(--md-primary);
+  background: var(--md-primary-container);
+}
+
+.tab-order-row.drag-over {
+  border-color: var(--md-primary);
+  box-shadow: inset 0 2px 0 0 var(--md-primary);
+}
+
+.tab-drag-handle {
+  width: 24px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--md-on-surface-variant);
+  cursor: grab;
+  touch-action: none;
+  font-size: 14px;
+  letter-spacing: -1px;
+  flex-shrink: 0;
+}
+
+.tab-drag-handle:active {
+  cursor: grabbing;
+}
+
+.tab-order-num {
+  width: 18px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--md-on-surface-variant);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.tab-order-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--md-on-surface);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tab-default-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--md-shape-full);
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+.tab-order-btns {
+  display: inline-flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.tab-move-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--md-shape-sm);
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transition: background 0.12s;
+}
+
+.tab-move-btn:hover:not(:disabled) {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  border-color: transparent;
+}
+
+.tab-move-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 /* État vide */
@@ -1422,6 +2248,41 @@ button {
   display: grid;
   grid-template-columns: 1fr 105px;
   gap: 10px;
+}
+
+.form-row-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 156px 86px;
+  gap: 10px;
+}
+
+.field-hint {
+  font-size: 11.5px;
+  color: var(--md-on-surface-variant);
+  padding-left: 4px;
+  min-height: 0;
+  margin-top: -8px;
+  margin-bottom: 10px;
+  display: none;
+}
+
+.field-hint.visible {
+  display: block;
+}
+
+.field-hint.error {
+  color: var(--md-error);
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .form-row-identity {
+    grid-template-columns: minmax(0, 1fr) 92px;
+  }
+  .form-row-identity .field-dob {
+    grid-column: 1 / -1;
+    order: 3;
+  }
 }
 
 .form-field {
@@ -1682,22 +2543,39 @@ kbd {
 
   .topbar {
     height: 52px;
-    padding: 0 10px;
-    gap: 5px;
+    padding: 0 8px;
+    gap: 4px;
   }
 
-  .topbar-title { font-size: 14.5px; }
-
-  .action-btn {
+  .menu-button {
     width: 34px;
     height: 34px;
+  }
+
+  .topbar-title {
+    font-size: 14px;
+    min-width: 0;
+  }
+
+  .topbar-actions {
+    gap: 4px;
+  }
+
+  .action-btn {
+    width: 32px;
+    height: 32px;
     padding: 0;
     justify-content: center;
   }
 
   .action-btn .btn-label { display: none; }
-  .status-pill .status-text { display: none; }
-  .status-pill { padding: 6px; }
+  .status-label-full { display: none; }
+  .status-label-short { display: inline; }
+  .status-pill {
+    padding: 4px 8px;
+    font-size: 11px;
+    gap: 5px;
+  }
 
   .content {
     padding: 10px 10px 12px;
@@ -1729,6 +2607,7 @@ kbd {
 
   .lbl-full { display: none; }
   .lbl-short { display: inline; }
+  .dob-desktop { display: none; }
 
   .tabs-bar {
     flex-wrap: nowrap;
@@ -1780,7 +2659,43 @@ kbd {
     border-radius: var(--md-shape-md);
   }
 
-  .overview-grid { grid-template-columns: 1fr; }
+  .rich-editor {
+    border-radius: var(--md-shape-md);
+  }
+
+  .rich-body {
+    padding: 11px 12px;
+    font-size: 14.5px;
+  }
+
+  .rich-body[data-empty="true"]::before {
+    top: 11px;
+    left: 12px;
+    right: 12px;
+  }
+
+  .rt-btn {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 5px;
+  }
+
+  .rt-sep {
+    margin: 0 2px;
+  }
+
+  .overview-flow { gap: 8px; padding-right: 0; }
+  .ov-card { padding: 10px 12px; }
+  .ov-chips-tray { padding: 10px 11px; }
+  .segmented-group { gap: 5px; }
+  .seg-btn { font-size: 11.5px; padding: 0 6px; }
+  .allergy-split {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+  .allergy-block {
+    padding: 10px;
+  }
 
   .snackbar {
     left: 12px;
@@ -1918,16 +2833,58 @@ kbd {
   }
 
   .print-section-body {
-    white-space: pre-wrap;
     font-size: 10.5pt;
     line-height: 1.4;
+  }
+
+  .print-section-body.md-render h2,
+  .print-section-body.md-render h3 {
+    color: #000000 !important;
+    font-size: 10.5pt;
+    margin: 4px 0 2px;
+  }
+
+  .print-section-body.md-render ul,
+  .print-section-body.md-render ol {
+    margin: 2px 0;
+    padding-left: 18px;
+  }
+
+  .print-section-body.md-render ul.md-checklist {
+    list-style: none;
+    padding-left: 2px;
+  }
+
+  .print-section-body.md-render li.md-check-item {
+    display: block;
+    margin: 1px 0;
+  }
+
+  .print-check-glyph {
+    font-size: 11pt;
+    margin-right: 4px;
+  }
+
+  .print-section-body.md-render hr {
+    border-top: 1px solid #666;
+    margin: 5px 0;
   }
 
   .print-allergy-box {
     border: 1.5px solid #000;
     padding: 5px 8px;
     border-radius: 4px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
+  }
+
+  .print-allergy-sublabel {
+    font-size: 9pt;
+    font-weight: 700;
+    margin-bottom: 1px;
+  }
+
+  .print-allergy-other {
+    margin-top: 4px;
   }
 }
 </style>
@@ -1997,9 +2954,11 @@ kbd {
       </div>
 
       <div class="footer-row">
-        <button type="button" class="footer-btn tonal" id="themeToggleBtn" title="Changer le thème (Clair / Sombre / AMOLED)">
-          <span id="themeIcon"></span>
-          <span id="themeLabel">Clair</span>
+        <button type="button" class="footer-btn tonal" id="btnSettings" title="Paramètres : thème, copie, ordre des onglets (Alt + ,)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Paramètres</span>
         </button>
         <button type="button" class="footer-btn tonal" id="btnPrintAll" title="Imprimer tous les dossiers affichés">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -2054,10 +3013,11 @@ kbd {
           <span class="btn-label">Box & Identité</span>
         </button>
       </div>
-      <div class="status-pill" id="saveStatus" title="État de la sauvegarde">
+      <button type="button" class="status-pill synced" id="saveStatus" title="État de la sauvegarde (cliquer pour les détails)" aria-live="polite">
         <span class="status-dot"></span>
-        <span class="status-text">Enregistré</span>
-      </div>
+        <span class="status-text status-label-full">Enregistré</span>
+        <span class="status-text status-label-short">OK</span>
+      </button>
     </header>
 
     <div class="content" id="content"></div>
@@ -2072,16 +3032,21 @@ kbd {
     <form id="patientForm">
       <h3 class="dialog-title" id="modalTitle">Nouveau patient</h3>
 
-      <div class="form-row">
+      <div class="form-row-identity">
         <div class="form-field">
           <label for="inputBox">Box / Secteur</label>
           <input type="text" id="inputBox" placeholder="Ex : Box 4, SAUV">
+        </div>
+        <div class="form-field field-dob">
+          <label for="inputDob">Date de naissance</label>
+          <input type="date" id="inputDob" min="1900-01-01">
         </div>
         <div class="form-field">
           <label for="inputAge">Âge</label>
           <input type="number" id="inputAge" min="0" max="130" placeholder="Ans">
         </div>
       </div>
+      <div class="field-hint" id="dobAgeHint" aria-live="polite"></div>
 
       <div class="form-field">
         <label for="inputName">Nom et prénom</label>
@@ -2172,18 +3137,22 @@ kbd {
     </div>
 
     <div class="help-section">
-      <h4>Raccourcis clavier & Tactile</h4>
+      <h4>Raccourcis clavier &amp; Tactile</h4>
       <div class="shortcut-grid">
-        <kbd>Tab / Shift+Tab</kbd> <span>Naviguer entre les constantes et les rubriques</span>
+        <kbd>Ctrl + B / I / U</kbd> <span>Gras / Italique / Souligné (<kbd>Ctrl+Shift+X</kbd> : Barré)</span>
+        <kbd>** - 1. [ ] ## ---</kbd> <span>Raccourcis Markdown à la volée dans l'éditeur WordPad</span>
+        <kbd>Échap</kbd> <span>Fermer la fenêtre ouverte ou l'éditeur inline en Vue globale</span>
+        <kbd>Tab / Shift+Tab</kbd> <span>Rubrique suivante/précédente (dans les onglets plein écran)</span>
         <kbd>Molette / Touchpad</kbd> <span>Défiler horizontalement dans la barre d'onglets en fenêtre étroite</span>
-        <kbd>Swipe ← / →</kbd> <span>Glisser horizontalement sur mobile pour changer de rubrique</span>
+        <kbd>Swipe ← / →</kbd> <span>Glisser horizontalement sur mobile pour changer d'onglet</span>
+        <kbd>Alt + ,</kbd> <span>Ouvrir / Fermer les paramètres (thème, copie, ordre des onglets)</span>
         <kbd>Alt + I</kbd> <span>Aller directement aux constantes (Examen clinique)</span>
         <kbd>Alt + N</kbd> <span>Nouveau patient</span>
-        <kbd>Alt + F</kbd> <span>Rechercher (Box, nom, motif)</span>
-        <kbd>Alt + E</kbd> <span>Modifier Box, identité ou pastille</span>
-        <kbd>Alt + C</kbd> <span>Copier l'observation complète</span>
+        <kbd>Alt + F</kbd> <span>Rechercher (Box, nom, DDN, motif)</span>
+        <kbd>Alt + E</kbd> <span>Modifier Box, DDN, identité ou pastille</span>
+        <kbd>Alt + C</kbd> <span>Copier l'observation complète (selon format choisi)</span>
         <kbd>Alt + P</kbd> <span>Imprimer le dossier du patient actif</span>
-        <kbd>Alt + V</kbd> <span>Basculer vers la Vue globale (toutes les rubriques)</span>
+        <kbd>Alt + V</kbd> <span>Basculer entre Vue globale et dernière rubrique</span>
         <kbd>Alt + ← / →</kbd> <span>Onglet précédent / suivant</span>
         <kbd>Alt + ↑ / ↓</kbd> <span>Patient précédent / suivant</span>
         <kbd>Alt + H</kbd> <span>Ouvrir / Fermer l'aide</span>
@@ -2192,6 +3161,55 @@ kbd {
 
     <div class="dialog-actions">
       <button type="button" class="btn-filled" id="btnCloseHelp">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale Paramètres -->
+<div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h3 class="dialog-title" id="settingsTitle">Paramètres</h3>
+
+    <div class="help-section">
+      <h4>Thème d'affichage</h4>
+      <div class="segmented-group" id="settingsThemeGroup" role="group" aria-label="Thème d'affichage">
+        <button type="button" class="seg-btn" data-theme-opt="light">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          Clair
+        </button>
+        <button type="button" class="seg-btn" data-theme-opt="dark">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          Sombre
+        </button>
+        <button type="button" class="seg-btn" data-theme-opt="amoled">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg>
+          AMOLED
+        </button>
+      </div>
+      <p class="settings-note">Préférence mémorisée localement sur cet appareil.</p>
+    </div>
+
+    <div class="help-section">
+      <h4>Format de copie (presse-papiers)</h4>
+      <div class="segmented-group" id="settingsCopyGroup" role="group" aria-label="Format de copie">
+        <button type="button" class="seg-btn" data-copy-opt="plain">Texte brut</button>
+        <button type="button" class="seg-btn" data-copy-opt="rich">Texte riche</button>
+        <button type="button" class="seg-btn" data-copy-opt="markdown">Markdown</button>
+      </div>
+      <p class="settings-note" id="copyFormatHint"></p>
+    </div>
+
+    <div class="help-section">
+      <div class="settings-sec-head">
+        <h4>Ordre des onglets</h4>
+        <button type="button" class="btn-link-sm" id="btnResetTabOrder">Réinitialiser l'ordre</button>
+      </div>
+      <p class="settings-note" style="margin-top:0">Enregistré automatiquement dans le fichier JSON. Glissez ⋮⋮ ou utilisez ↑ / ↓ (appliqué aux onglets, à la vue globale, à la copie et à l'impression).</p>
+      <div class="tab-order-list" id="settingsTabOrderList"></div>
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn-filled" id="btnCloseSettings">Fermer</button>
     </div>
   </div>
 </div>
@@ -2211,10 +3229,12 @@ kbd {
 (function () {
   "use strict";
 
-  var STORAGE_KEY = "dossier_patient_md3_v2";
+  var SCHEMA_VERSION = 2;
+  var STORAGE_KEY = "dossier_patient_md3_v3";
+  var COPY_FORMAT_KEY = "dossier_patient_copy_format";
   var THEME_KEY = "dossier_patient_theme";
   var OVERVIEW_TAB = "__all__";
-  var IDB_NAME = "urgences_fs_handles_v1";
+  var IDB_NAME = "urgences_fs_handles_v2";
   var IDB_STORE = "handles";
   var IDB_KEY = "main_json";
 
@@ -2253,11 +3273,11 @@ kbd {
 
   var sections = [
     {id: "motif", title: "Motif d'hospitalisation", short: "Motif"},
+    {id: "anamnese", title: "Anamnèse", short: "Anamnèse"},
     {id: "antecedents", title: "Antécédents", short: "Antécédents"},
     {id: "allergies", title: "Allergies", short: "Allergies"},
     {id: "mode_vie", title: "Mode de vie", short: "Mode de vie"},
     {id: "traitement", title: "Traitement habituel", short: "Traitement"},
-    {id: "anamnese", title: "Anamnèse", short: "Anamnèse"},
     {id: "examen", title: "Examen clinique", short: "Examen"},
     {id: "bilan", title: "Bilan paraclinique", short: "Bilan"},
     {id: "evolution", title: "Évolution", short: "Évolution"},
@@ -2265,6 +3285,9 @@ kbd {
     {id: "conduite", title: "Conduite à tenir", short: "CAT"},
     {id: "sortie", title: "Traitement de sortie", short: "Sortie"}
   ];
+
+  var DEFAULT_TAB_ORDER = [OVERVIEW_TAB].concat(sections.map(function (s) { return s.id; }));
+  var tabOrder = DEFAULT_TAB_ORDER.slice();
 
   var supportsFileSync = !!(window.showOpenFilePicker && window.showSaveFilePicker);
   var linkedFileHandle = null;
@@ -2275,11 +3298,16 @@ kbd {
 
   var patients = [];
   var activePatient = null;
-  var activeTab = "motif";
+  var activeTab = OVERVIEW_TAB;
+  var lastClinicalTab = null;
+  var overviewEditingId = null;
+  var overviewShowEmpty = false;
+  var overviewVitalsOpen = false;
   var currentFilter = "all";
   var currentSort = "arrival";
   var sortDir = "desc";
   var editingPatientId = null;
+  var initialModalMotifInput = "";
   var selectedModalSeverity = "white";
   var saveTimer = null;
   var snackbarTimer = null;
@@ -2308,11 +3336,129 @@ kbd {
     return sections[0];
   }
 
-  function setSaveStatus(text, isError) {
+  function hasSectionId(id) {
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].id === id) return true;
+    }
+    return false;
+  }
+
+  function normalizeTabOrder(rawOrder) {
+    var result = [];
+    var seen = {};
+    if (Array.isArray(rawOrder)) {
+      for (var i = 0; i < rawOrder.length; i++) {
+        var id = rawOrder[i];
+        if (typeof id === "string" && DEFAULT_TAB_ORDER.indexOf(id) !== -1 && !seen[id]) {
+          seen[id] = true;
+          result.push(id);
+        }
+      }
+    }
+    for (var j = 0; j < DEFAULT_TAB_ORDER.length; j++) {
+      var defId = DEFAULT_TAB_ORDER[j];
+      if (!seen[defId]) {
+        seen[defId] = true;
+        result.push(defId);
+      }
+    }
+    return result;
+  }
+
+  function getOrderedTabs() {
+    var out = [];
+    for (var i = 0; i < tabOrder.length; i++) {
+      var id = tabOrder[i];
+      if (id === OVERVIEW_TAB) {
+        out.push({id: OVERVIEW_TAB, title: "Vue globale", short: "Vue globale", isOverview: true});
+      } else {
+        out.push(findSection(id));
+      }
+    }
+    return out;
+  }
+
+  function getOrderedClinicalSections() {
+    var out = [];
+    for (var i = 0; i < tabOrder.length; i++) {
+      var id = tabOrder[i];
+      if (id !== OVERVIEW_TAB && hasSectionId(id)) {
+        out.push(findSection(id));
+      }
+    }
+    return out;
+  }
+
+  function buildStoragePayload() {
+    return {
+      version: SCHEMA_VERSION,
+      patients: patients,
+      activePatient: activePatient,
+      settings: {
+        tabOrder: tabOrder.slice()
+      }
+    };
+  }
+
+  var SYNC_MIN_MS = 450;
+  var currentSyncState = "synced";
+  var syncShownAt = 0;
+  var syncSettleTimer = null;
+  var lastSyncDetail = "Sauvegarde locale active";
+
+  function applySaveStatusDOM(state, fullText, shortText, detail) {
     var pill = document.getElementById("saveStatus");
-    var label = document.querySelector("#saveStatus .status-text");
-    if (pill) pill.classList.toggle("error", !!isError);
-    if (label) label.textContent = text;
+    var fullEl = document.querySelector("#saveStatus .status-label-full");
+    var shortEl = document.querySelector("#saveStatus .status-label-short");
+    currentSyncState = state;
+    if (pill) {
+      pill.classList.toggle("syncing", state === "syncing");
+      pill.classList.toggle("synced", state === "synced");
+      pill.classList.toggle("error", state === "error");
+      if (detail) pill.title = detail;
+    }
+    if (fullEl) fullEl.textContent = fullText;
+    if (shortEl) shortEl.textContent = shortText || fullText;
+    if (detail) lastSyncDetail = detail;
+  }
+
+  function setSaveStatus(state, fullText, shortText, detail) {
+    var fallbackShort = state === "syncing" ? "Synchro…" : (state === "error" ? "Erreur" : "OK");
+    var resolvedShort = shortText || fallbackShort;
+    var resolvedDetail = detail || (fullText + " (" + formatTime(Date.now()) + ")");
+
+    if (state === "syncing") {
+      clearTimeout(syncSettleTimer);
+      syncSettleTimer = null;
+      if (currentSyncState !== "syncing") {
+        syncShownAt = Date.now();
+      }
+      applySaveStatusDOM("syncing", fullText, resolvedShort, resolvedDetail);
+      return;
+    }
+
+    if (state === "error") {
+      clearTimeout(syncSettleTimer);
+      syncSettleTimer = null;
+      syncShownAt = 0;
+      applySaveStatusDOM("error", fullText, resolvedShort, resolvedDetail);
+      return;
+    }
+
+    clearTimeout(syncSettleTimer);
+    syncSettleTimer = null;
+    var elapsed = syncShownAt ? (Date.now() - syncShownAt) : SYNC_MIN_MS;
+    var remaining = currentSyncState === "syncing" ? Math.max(0, SYNC_MIN_MS - elapsed) : 0;
+    if (remaining > 0) {
+      syncSettleTimer = setTimeout(function () {
+        syncSettleTimer = null;
+        syncShownAt = 0;
+        applySaveStatusDOM("synced", fullText, resolvedShort, resolvedDetail);
+      }, remaining);
+    } else {
+      syncShownAt = 0;
+      applySaveStatusDOM("synced", fullText, resolvedShort, resolvedDetail);
+    }
   }
 
   // ===== INDEXEDDB POUR MÉMORISATION DU HANDLE FICHIER =====
@@ -2400,24 +3546,42 @@ kbd {
 
   function applyLoadedJsonText(text) {
     var trimmed = String(text || "").trim();
+    var nextPatients;
+    var nextActive;
+    var nextTabOrder = tabOrder.slice();
+
     if (!trimmed) {
-      patients = [];
-      activePatient = null;
+      nextPatients = [];
+      nextActive = null;
     } else {
       var parsed = JSON.parse(trimmed);
-      if (!parsed || !Array.isArray(parsed.patients)) {
-        throw new Error("Format JSON non reconnu");
+      if (!parsed || typeof parsed !== "object" || parsed.version !== SCHEMA_VERSION || !Array.isArray(parsed.patients)) {
+        throw new Error("Format JSON incompatible (version 2 attendue)");
       }
-      patients = normalizePatients(parsed.patients);
-      activePatient = parsed.activePatient || (patients.length ? patients[0].id : null);
-      if (!findPatient(activePatient)) {
-        activePatient = patients.length ? patients[0].id : null;
+      nextPatients = normalizePatients(parsed.patients);
+      nextActive = parsed.activePatient || (nextPatients.length ? nextPatients[0].id : null);
+      var foundActive = false;
+      for (var i = 0; i < nextPatients.length; i++) {
+        if (nextPatients[i].id === nextActive) { foundActive = true; break; }
+      }
+      if (!foundActive) {
+        nextActive = nextPatients.length ? nextPatients[0].id : null;
+      }
+      if (parsed.settings && Array.isArray(parsed.settings.tabOrder)) {
+        nextTabOrder = normalizeTabOrder(parsed.settings.tabOrder);
       }
     }
+
+    patients = nextPatients;
+    activePatient = nextActive;
+    tabOrder = nextTabOrder;
+    overviewEditingId = null;
+    overviewVitalsOpen = false;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({patients: patients, activePatient: activePatient}));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(buildStoragePayload()));
     } catch (e) {}
     updateSortUI();
+    renderSettingsTabOrder();
     renderList();
     renderPatient();
   }
@@ -2430,9 +3594,9 @@ kbd {
     }
     isWritingFile = true;
     pendingFileWrite = false;
-    setSaveStatus("Synchro JSON...", false);
+    setSaveStatus("syncing", "Synchro JSON...", "Synchro…", "Écriture dans " + linkedFileName + "...");
 
-    var payload = JSON.stringify({patients: patients, activePatient: activePatient}, null, 2);
+    var payload = JSON.stringify(buildStoragePayload(), null, 2);
 
     linkedFileHandle.createWritable().then(function (writable) {
       return writable.write(payload).then(function () {
@@ -2443,12 +3607,12 @@ kbd {
       if (pendingFileWrite) {
         writeLinkedFile();
       } else {
-        setSaveStatus("JSON synchro", false);
+        setSaveStatus("synced", "JSON synchro", "JSON", "Synchronisé avec " + linkedFileName + " à " + formatTime(Date.now()));
       }
     }, function () {
       isWritingFile = false;
       pendingFileWrite = false;
-      setSaveStatus("Erreur écriture JSON", true);
+      setSaveStatus("error", "Erreur synchro JSON", "Erreur", "Écriture JSON bloquée (" + linkedFileName + ")");
       showSnackbar("Écriture JSON bloquée : vérifiez les droits du fichier");
     });
   }
@@ -2458,6 +3622,7 @@ kbd {
       ? handle.requestPermission({mode: "readwrite"})
       : Promise.resolve("granted");
 
+    setSaveStatus("syncing", "Synchro JSON...", "Synchro…", "Chargement du fichier JSON...");
     return permPromise.then(function (perm) {
       return handle.getFile().then(function (file) {
         return file.text().then(function (text) {
@@ -2468,9 +3633,10 @@ kbd {
             storedFileHandle = handle;
             persistHandleInIDB(handle);
             updateFileSyncUI();
-            setSaveStatus("JSON synchro", false);
+            setSaveStatus("synced", "JSON synchro", "JSON", "Synchronisé avec " + linkedFileName + " à " + formatTime(Date.now()));
             showSnackbar("Fichier lié et chargé : " + linkedFileName);
           } else {
+            setSaveStatus("error", "Lecture seule", "Erreur", "Permission d'écriture refusée pour " + (handle.name || "JSON"));
             showSnackbar("Chargé en lecture seule (écriture refusée)");
           }
         });
@@ -2493,8 +3659,10 @@ kbd {
     }, function (err) {
       if (err && err.name === "AbortError") return;
       showSnackbar("Impossible d'ouvrir le fichier JSON");
-    }).then(null, function () {
-      showSnackbar("Fichier JSON invalide");
+    }).then(null, function (err) {
+      var msg = (err && err.message && err.message.indexOf("version 2") !== -1) ? err.message : "Fichier JSON invalide";
+      setSaveStatus("error", "Erreur synchro", "Erreur", msg);
+      showSnackbar(msg);
     });
   }
 
@@ -2524,11 +3692,14 @@ kbd {
 
   function reconnectStoredJson() {
     if (!storedFileHandle) return;
-    activateHandleForReadWrite(storedFileHandle).then(null, function () {
+    activateHandleForReadWrite(storedFileHandle).then(null, function (err) {
+      var isCompat = err && err.message && err.message.indexOf("version 2") !== -1;
       storedFileHandle = null;
       persistHandleInIDB(null);
       updateFileSyncUI();
-      showSnackbar("Fichier introuvable ou inaccessible");
+      var msg = isCompat ? err.message : "Fichier introuvable ou inaccessible";
+      setSaveStatus("error", "Erreur synchro", "Erreur", msg);
+      showSnackbar(msg);
     });
   }
 
@@ -2538,7 +3709,7 @@ kbd {
     storedFileHandle = null;
     persistHandleInIDB(null);
     updateFileSyncUI();
-    setSaveStatus("Enregistré", false);
+    setSaveStatus("synced", "Enregistré", "OK", "Sauvegarde locale active (" + formatTime(Date.now()) + ")");
     showSnackbar("Synchronisation fichier désactivée");
   }
 
@@ -2551,6 +3722,7 @@ kbd {
       if (handle.queryPermission) {
         handle.queryPermission({mode: "readwrite"}).then(function (state) {
           if (state === "granted") {
+            setSaveStatus("syncing", "Synchro JSON...", "Synchro…", "Chargement du fichier lié...");
             handle.getFile().then(function (file) {
               return file.text();
             }).then(function (text) {
@@ -2558,9 +3730,15 @@ kbd {
               linkedFileHandle = handle;
               linkedFileName = handle.name || "urgences_patients.json";
               updateFileSyncUI();
-              setSaveStatus("JSON synchro", false);
-            }, function () {
+              setSaveStatus("synced", "JSON synchro", "JSON", "Synchronisé avec " + linkedFileName + " à " + formatTime(Date.now()));
+            }, function (err) {
               updateFileSyncUI();
+              if (err && err.message && err.message.indexOf("version 2") !== -1) {
+                setSaveStatus("error", "Erreur synchro", "Erreur", err.message);
+                showSnackbar(err.message);
+              } else {
+                setSaveStatus("error", "Erreur synchro", "Erreur", "Impossible de relire le fichier JSON lié");
+              }
             });
           } else {
             updateFileSyncUI();
@@ -2590,6 +3768,12 @@ kbd {
     var labelEl = document.getElementById("themeLabel");
     if (iconEl) iconEl.innerHTML = theme.icon;
     if (labelEl) labelEl.textContent = theme.label;
+    var tBtns = document.querySelectorAll("#settingsThemeGroup [data-theme-opt]");
+    for (var j = 0; j < tBtns.length; j++) {
+      var isAct = tBtns[j].getAttribute("data-theme-opt") === theme.id;
+      tBtns[j].classList.toggle("active", isAct);
+      tBtns[j].setAttribute("aria-pressed", isAct ? "true" : "false");
+    }
     try { localStorage.setItem(THEME_KEY, theme.id); } catch (e) {}
   }
 
@@ -2679,8 +3863,14 @@ kbd {
 
     var tabBtn = document.querySelector('.tab-btn[data-tab="examen"]');
     if (tabBtn) {
-      var examText = (patient.data && patient.data.examen) ? patient.data.examen.trim() : "";
+      var examText = (patient.data && patient.data.examen) ? markdownToPlainText(patient.data.examen).trim() : "";
       tabBtn.classList.toggle("has-content", hasVitals(patient) || examText.length > 0);
+    }
+    var ovChips = document.getElementById("ovVitalsChips");
+    if (ovChips) {
+      populateOverviewVitalsChips(ovChips, patient);
+      var ovWrap = ovChips.closest(".ov-vitals-wrap");
+      if (ovWrap) ovWrap.classList.toggle("is-empty", !hasVitals(patient));
     }
     saveData();
   }
@@ -2727,12 +3917,13 @@ kbd {
           input.addEventListener("keydown", function (e) {
             if (e.key === "Tab" && e.shiftKey) {
               e.preventDefault();
+              var clinSecs = getOrderedClinicalSections();
               var examIdx = 0;
-              for (var k = 0; k < sections.length; k++) {
-                if (sections[k].id === "examen") { examIdx = k; break; }
+              for (var k = 0; k < clinSecs.length; k++) {
+                if (clinSecs[k].id === "examen") { examIdx = k; break; }
               }
-              var prevIdx = (examIdx - 1 + sections.length) % sections.length;
-              selectTab(sections[prevIdx].id, "end");
+              var prevIdx = (examIdx - 1 + clinSecs.length) % clinSecs.length;
+              selectTab(clinSecs[prevIdx].id, "end");
             }
           });
         }
@@ -2746,88 +3937,1473 @@ kbd {
     return grid;
   }
 
-  // ===== ALLERGIES =====
+  // ===== ALLERGIES (MÉDICAMENTEUSES VS ALIMENTAIRES / ENVIRONNEMENTALES) =====
+  var activeMedEditorApi = null;
+
   function getAllergyStatus(patient) {
-    var text = (patient.data && patient.data.allergies) ? String(patient.data.allergies).trim() : "";
-    if (patient.noAllergy) return {state: "none", text: ""};
-    if (text.length > 0) return {state: "allergy", text: text};
-    return {state: "unknown", text: ""};
+    if (!patient) {
+      return {medState: "unknown", medText: "", medPlain: "", hasOther: false, otherText: "", otherPlain: "", hasAny: false};
+    }
+    var medText = (typeof patient.allergiesMed === "string") ? patient.allergiesMed.trim() : "";
+    var medPlain = markdownToPlainText(medText).trim();
+    var otherText = (typeof patient.allergiesOther === "string") ? patient.allergiesOther.trim() : "";
+    var otherPlain = markdownToPlainText(otherText).trim();
+    var hasOther = otherPlain.length > 0;
+    var medState = "unknown";
+    if (patient.noMedAllergy) medState = "none";
+    else if (medPlain.length > 0) medState = "allergy";
+    return {
+      medState: medState,
+      medText: medState === "allergy" ? medText : "",
+      medPlain: medState === "allergy" ? medPlain : "",
+      hasOther: hasOther,
+      otherText: hasOther ? otherText : "",
+      otherPlain: hasOther ? otherPlain : "",
+      hasAny: medState !== "unknown" || hasOther
+    };
   }
 
-  function setNoAllergy(patient, checked) {
-    patient.noAllergy = !!checked;
-    if (patient.noAllergy) {
-      patient.data.allergies = "";
+  function setNoMedAllergy(patient, checked) {
+    patient.noMedAllergy = !!checked;
+    if (patient.noMedAllergy) {
+      patient.allergiesMed = "";
+      if (activeMedEditorApi && activeMedEditorApi.el && activeMedEditorApi.el.isConnected) {
+        activeMedEditorApi.setValue("");
+      }
     }
     syncAllergyUI(patient);
     saveData();
   }
 
+  function handleAllergyFieldUpdate(patient, field, md) {
+    patient[field] = md;
+    if (field === "allergiesMed") {
+      var nonEmpty = markdownToPlainText(md).trim().length > 0;
+      if (nonEmpty && patient.noMedAllergy) {
+        patient.noMedAllergy = false;
+      }
+    }
+    syncAllergyUI(patient);
+    saveData();
+  }
+
+  function formatHeaderAllergyBadge(badge, st) {
+    if (!badge) return;
+    if (st.medState === "allergy") {
+      var firstLine = st.medPlain.split("\n")[0];
+      var shortMed = firstLine.length > 32 ? (firstLine.slice(0, 32) + "…") : firstLine;
+      badge.className = "badge badge-allergy";
+      badge.style.display = "inline-flex";
+      badge.textContent = "⚠ Allergie méd. : " + shortMed;
+      badge.title = "Allergie médicamenteuse : " + st.medPlain;
+    } else if (st.medState === "none") {
+      badge.className = "badge badge-no-allergy";
+      badge.style.display = "inline-flex";
+      badge.textContent = "✓ Aucune allergie méd.";
+      badge.title = "Aucune allergie médicamenteuse connue";
+    } else {
+      badge.className = "badge badge-allergy";
+      badge.style.display = "none";
+      badge.textContent = "";
+      badge.title = "";
+    }
+  }
+
   function syncAllergyUI(patient) {
     var st = getAllergyStatus(patient);
     var badge = document.getElementById("headerAllergyBadge");
-
-    if (badge) {
-      if (st.state === "allergy") {
-        badge.className = "badge badge-allergy";
-        badge.style.display = "inline-flex";
-        badge.textContent = "Allergie : " + st.text.split("\n")[0].slice(0, 32);
-      } else if (st.state === "none") {
-        badge.className = "badge badge-no-allergy";
-        badge.style.display = "inline-flex";
-        badge.textContent = "✓ Aucune allergie";
-      } else {
-        badge.style.display = "none";
-      }
-    }
+    formatHeaderAllergyBadge(badge, st);
 
     var tabBtn = document.querySelector('.tab-btn[data-tab="allergies"]');
     if (tabBtn) {
-      tabBtn.classList.toggle("has-content", st.state !== "unknown");
-      tabBtn.classList.toggle("allergy-alert", st.state === "allergy");
-      tabBtn.classList.toggle("allergy-none", st.state === "none");
+      tabBtn.classList.toggle("has-content", st.hasAny);
+      tabBtn.classList.toggle("allergy-alert", st.medState === "allergy");
+      tabBtn.classList.toggle("allergy-none", st.medState === "none");
     }
 
-    if (activeTab === "allergies") {
-      var panel = document.querySelector(".tab-panel");
-      var chk = document.getElementById("noAllergyCheckbox");
-      var chkWrap = document.getElementById("noAllergyLabel");
-      var ta = document.querySelector(".tab-textarea");
-      if (panel) {
-        panel.classList.toggle("allergy-active", st.state === "allergy");
-        panel.classList.toggle("allergy-clear", st.state === "none");
+    var medBlocks = document.querySelectorAll('.allergy-block[data-allergy-kind="med"]');
+    for (var i = 0; i < medBlocks.length; i++) {
+      var blk = medBlocks[i];
+      blk.classList.toggle("is-alert", st.medState === "allergy");
+      blk.classList.toggle("is-clear", st.medState === "none");
+      var subtag = blk.querySelector(".allergy-subtag");
+      if (subtag) {
+        subtag.textContent = st.medState === "allergy" ? "Alerte active" : (st.medState === "none" ? "RAS" : "Déclenche l'alerte");
       }
-      if (chk) chk.checked = st.state === "none";
-      if (chkWrap) chkWrap.classList.toggle("checked", st.state === "none");
-      if (ta) {
-        if (st.state === "none" && ta.value !== "") ta.value = "";
-        ta.placeholder = st.state === "none"
-          ? "Aucune allergie connue — saisir ici pour en déclarer une..."
-          : "Saisir les allergies (médicaments, latex, alimentaires)...";
+      var chk = blk.querySelector('input[type="checkbox"].no-med-check-input');
+      var chkLbl = blk.querySelector(".no-allergy-check");
+      var richBody = blk.querySelector(".rich-body");
+      if (chk) chk.checked = st.medState === "none";
+      if (chkLbl) chkLbl.classList.toggle("checked", st.medState === "none");
+      if (richBody) {
+        richBody.setAttribute(
+          "data-placeholder",
+          st.medState === "none"
+            ? "Aucune allergie médicamenteuse connue — saisir ici pour en déclarer une..."
+            : "Ex : Pénicilline (urticaire), AINS, produits de contraste iodés..."
+        );
       }
+    }
+
+    var overviewBanner = document.getElementById("overviewAllergyBanner");
+    if (overviewBanner) {
+      if (st.medState === "allergy") {
+        overviewBanner.style.display = "flex";
+        var bBody = overviewBanner.querySelector(".overview-alert-body");
+        if (bBody) bBody.innerHTML = markdownToHtml(st.medText);
+      } else {
+        overviewBanner.style.display = "none";
+      }
+    }
+
+    var overviewCard = document.querySelector('.overview-card[data-section="allergies"], .ov-card[data-section="allergies"]');
+    if (overviewCard) {
+      overviewCard.classList.toggle("allergy-active", st.medState === "allergy");
+      overviewCard.classList.toggle("allergy-clear", st.medState === "none");
+    }
+
+    var quickChip = document.getElementById("ovQuickNoMedAllergy");
+    if (quickChip) {
+      quickChip.style.display = st.medState === "unknown" ? "inline-flex" : "none";
     }
 
     if (activeTab === OVERVIEW_TAB) {
-      var card = document.querySelector('.overview-card[data-section="allergies"]');
-      if (card) {
-        card.classList.toggle("allergy-active", st.state === "allergy");
-        card.classList.toggle("allergy-clear", st.state === "none");
-        var cChk = card.querySelector('input[type="checkbox"]');
-        var cLbl = card.querySelector(".no-allergy-check");
-        var cTa = card.querySelector("textarea");
-        if (cChk) cChk.checked = st.state === "none";
-        if (cLbl) cLbl.classList.toggle("checked", st.state === "none");
-        if (cTa) {
-          if (st.state === "none" && cTa.value !== "") cTa.value = "";
-          cTa.placeholder = st.state === "none" ? "Aucune allergie connue..." : "Rien de saisi...";
-        }
-      }
+      updateOverviewFilledCount(patient);
     }
 
     renderList();
   }
 
-  // ===== TEMPS & STOCKAGE =====
+  function buildAllergiesEditor(patient, opts) {
+    opts = opts || {};
+    var st = getAllergyStatus(patient);
+    var minH = opts.compact ? 140 : 180;
+
+    var split = document.createElement("div");
+    split.className = "allergy-split";
+
+    // Bloc 1 : Médicamenteuses (alerte)
+    var medBlock = document.createElement("div");
+    medBlock.className = "allergy-block med" +
+      (st.medState === "allergy" ? " is-alert" : "") +
+      (st.medState === "none" ? " is-clear" : "");
+    medBlock.setAttribute("data-allergy-kind", "med");
+
+    var medHead = document.createElement("div");
+    medHead.className = "allergy-block-head";
+
+    var medTitleWrap = document.createElement("div");
+    medTitleWrap.className = "allergy-block-title-wrap";
+    var medTitle = document.createElement("span");
+    medTitle.className = "allergy-block-title";
+    medTitle.textContent = "Allergies médicamenteuses";
+    var medTag = document.createElement("span");
+    medTag.className = "allergy-subtag";
+    medTag.textContent = st.medState === "allergy" ? "Alerte active" : (st.medState === "none" ? "RAS" : "Déclenche l'alerte");
+    medTitleWrap.appendChild(medTitle);
+    medTitleWrap.appendChild(medTag);
+
+    var noLbl = document.createElement("label");
+    noLbl.id = "noMedAllergyLabel";
+    noLbl.className = "no-allergy-check compact" + (st.medState === "none" ? " checked" : "");
+    var noChk = document.createElement("input");
+    noChk.type = "checkbox";
+    noChk.id = "noMedAllergyCheckbox";
+    noChk.className = "no-med-check-input";
+    noChk.checked = st.medState === "none";
+    noChk.addEventListener("change", function () {
+      setNoMedAllergy(patient, noChk.checked);
+    });
+    noLbl.appendChild(noChk);
+    noLbl.appendChild(document.createTextNode("Aucune allergie médicamenteuse"));
+
+    medHead.appendChild(medTitleWrap);
+    medHead.appendChild(noLbl);
+    medBlock.appendChild(medHead);
+
+    var otherEditor = null;
+    var medEditor = createRichEditor({
+      value: patient.allergiesMed || "",
+      placeholder: st.medState === "none"
+        ? "Aucune allergie médicamenteuse connue — saisir ici pour en déclarer une..."
+        : "Ex : Pénicilline (urticaire), AINS, produits de contraste iodés...",
+      ariaLabel: "Allergies médicamenteuses",
+      minHeight: minH,
+      onChange: function (md) {
+        handleAllergyFieldUpdate(patient, "allergiesMed", md);
+      },
+      onKeyDown: opts.chainTabs ? function (e) {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          if (e.shiftKey) {
+            if (typeof opts.onPrevTab === "function") opts.onPrevTab();
+          } else if (otherEditor) {
+            otherEditor.focus("start");
+          }
+        }
+      } : opts.onKeyDown
+    });
+    activeMedEditorApi = medEditor;
+    medBlock.appendChild(medEditor.el);
+
+    // Bloc 2 : Alimentaires / environnementales (toujours neutre)
+    var otherBlock = document.createElement("div");
+    otherBlock.className = "allergy-block other";
+    otherBlock.setAttribute("data-allergy-kind", "other");
+
+    var otherHead = document.createElement("div");
+    otherHead.className = "allergy-block-head";
+    var otherTitleWrap = document.createElement("div");
+    otherTitleWrap.className = "allergy-block-title-wrap";
+    var otherTitle = document.createElement("span");
+    otherTitle.className = "allergy-block-title";
+    otherTitle.textContent = "Alimentaires / environnementales";
+    var otherTag = document.createElement("span");
+    otherTag.className = "allergy-subtag";
+    otherTag.textContent = "Sans alerte";
+    otherTitleWrap.appendChild(otherTitle);
+    otherTitleWrap.appendChild(otherTag);
+    otherHead.appendChild(otherTitleWrap);
+    otherBlock.appendChild(otherHead);
+
+    otherEditor = createRichEditor({
+      value: patient.allergiesOther || "",
+      placeholder: "Ex : arachides, fruits de mer, pollens, acariens, poils d'animaux...",
+      ariaLabel: "Allergies alimentaires et environnementales",
+      minHeight: minH,
+      onChange: function (md) {
+        handleAllergyFieldUpdate(patient, "allergiesOther", md);
+      },
+      onKeyDown: opts.chainTabs ? function (e) {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          if (e.shiftKey) {
+            medEditor.focus("end");
+          } else if (typeof opts.onNextTab === "function") {
+            opts.onNextTab();
+          }
+        }
+      } : opts.onKeyDown
+    });
+    otherBlock.appendChild(otherEditor.el);
+
+    split.appendChild(medBlock);
+    split.appendChild(otherBlock);
+
+    return {
+      el: split,
+      focusMed: function (pos) { medEditor.focus(pos || "end"); },
+      focusOther: function (pos) { otherEditor.focus(pos || "end"); }
+    };
+  }
+
+  function buildAllergiesReadNode(patient, onToggleCheck) {
+    var st = getAllergyStatus(patient);
+    var grid = document.createElement("div");
+    grid.className = "allergy-read-grid";
+
+    var medSub = document.createElement("div");
+    medSub.className = "allergy-read-sub" +
+      (st.medState === "allergy" ? " med-alert" : (st.medState === "none" ? " med-clear" : ""));
+    var medLbl = document.createElement("div");
+    medLbl.className = "allergy-read-label";
+    medLbl.textContent = "Médicamenteuses";
+    medSub.appendChild(medLbl);
+
+    var medContent = document.createElement("div");
+    if (st.medState === "allergy") {
+      medContent.className = "md-render";
+      medContent.innerHTML = markdownToHtml(st.medText, {interactiveChecks: !!onToggleCheck});
+      if (onToggleCheck) {
+        medContent.addEventListener("click", function (e) {
+          if (e.target && e.target.classList && e.target.classList.contains("md-check-box")) {
+            e.stopPropagation();
+          }
+        });
+        medContent.addEventListener("change", function (e) {
+          if (e.target && e.target.classList && e.target.classList.contains("md-check-box")) {
+            e.stopPropagation();
+            var idx = parseInt(e.target.getAttribute("data-check-idx"), 10);
+            if (!isNaN(idx)) onToggleCheck("allergiesMed", idx, !!e.target.checked);
+          }
+        });
+      }
+    } else if (st.medState === "none") {
+      medContent.textContent = "✓ Aucune allergie médicamenteuse connue";
+    } else {
+      medContent.className = "allergy-read-muted";
+      medContent.textContent = "Non renseignées";
+    }
+    medSub.appendChild(medContent);
+    grid.appendChild(medSub);
+
+    if (st.hasOther) {
+      var othSub = document.createElement("div");
+      othSub.className = "allergy-read-sub";
+      var othLbl = document.createElement("div");
+      othLbl.className = "allergy-read-label";
+      othLbl.textContent = "Alimentaires / environnementales";
+      othSub.appendChild(othLbl);
+
+      var othContent = document.createElement("div");
+      othContent.className = "md-render";
+      othContent.innerHTML = markdownToHtml(st.otherText, {interactiveChecks: !!onToggleCheck});
+      if (onToggleCheck) {
+        othContent.addEventListener("click", function (e) {
+          if (e.target && e.target.classList && e.target.classList.contains("md-check-box")) {
+            e.stopPropagation();
+          }
+        });
+        othContent.addEventListener("change", function (e) {
+          if (e.target && e.target.classList && e.target.classList.contains("md-check-box")) {
+            e.stopPropagation();
+            var idx = parseInt(e.target.getAttribute("data-check-idx"), 10);
+            if (!isNaN(idx)) onToggleCheck("allergiesOther", idx, !!e.target.checked);
+          }
+        });
+      }
+      othSub.appendChild(othContent);
+      grid.appendChild(othSub);
+    }
+
+    return grid;
+  }
+
+  // ===== MOTEUR MARKDOWN SÛR ↔ HTML & ÉDITEUR WORDPAD =====
+  var VALID_COPY_FORMATS = ["plain", "rich", "markdown"];
+  var copyFormat = "plain";
+
+  function getCopyFormat() {
+    return copyFormat;
+  }
+
+  var COPY_FORMAT_HINTS = {
+    plain: "Recommandé pour les logiciels hospitaliers (DPI) basiques : retire la syntaxe Markdown et conserve puces •, cases [ ] / [x] et sauts de ligne.",
+    rich: "Copie le texte mis en forme (HTML + repli texte brut). En file:// restrictif, bascule automatiquement en texte brut.",
+    markdown: "Copie la syntaxe Markdown brute telle qu'enregistrée dans le fichier JSON."
+  };
+
+  function syncCopyFormatUI() {
+    var btns = document.querySelectorAll("#settingsCopyGroup [data-copy-opt]");
+    for (var i = 0; i < btns.length; i++) {
+      var isAct = btns[i].getAttribute("data-copy-opt") === copyFormat;
+      btns[i].classList.toggle("active", isAct);
+      btns[i].setAttribute("aria-pressed", isAct ? "true" : "false");
+    }
+    var hint = document.getElementById("copyFormatHint");
+    if (hint) hint.textContent = COPY_FORMAT_HINTS[copyFormat] || COPY_FORMAT_HINTS.plain;
+  }
+
+  function setCopyFormat(fmt) {
+    if (VALID_COPY_FORMATS.indexOf(fmt) === -1) fmt = "plain";
+    copyFormat = fmt;
+    syncCopyFormatUI();
+    try { localStorage.setItem(COPY_FORMAT_KEY, fmt); } catch (e) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderInlineMarkdown(line) {
+    var s = escapeHtml(line);
+    var uOpen = "\u0001U_O\u0002";
+    var uClose = "\u0001U_C\u0002";
+    s = s.replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/g, function (_, inner) {
+      return uOpen + inner + uClose;
+    });
+    s = s.replace(/\*\*([^\n*](?:[^\n]*?[^\n*])?)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/~~([^\n~](?:[^\n]*?[^\n~])?)~~/g, "<s>$1</s>");
+    s = s.replace(/(^|[^*])\*([^\s*](?:[^\n*]*?[^\s*])?)\*(?=[^*]|$)/g, "$1<em>$2</em>");
+    s = s.split(uOpen).join("<u>").split(uClose).join("</u>");
+    return s;
+  }
+
+  function markdownToHtml(md, opts) {
+    opts = opts || {};
+    var interactiveChecks = !!opts.interactiveChecks;
+    var printMode = !!opts.printMode;
+    var raw = String(md == null ? "" : md).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    if (!raw.trim()) return "";
+
+    var lines = raw.split("\n");
+    var htmlParts = [];
+    var paraLines = [];
+    var listType = null; // "ul" | "ol" | "check"
+    var listItems = [];
+    var checkIdx = 0;
+
+    function flushPara() {
+      if (!paraLines.length) return;
+      var inner = [];
+      for (var i = 0; i < paraLines.length; i++) {
+        inner.push(renderInlineMarkdown(paraLines[i]));
+      }
+      htmlParts.push("<p>" + inner.join("<br>") + "</p>");
+      paraLines = [];
+    }
+
+    function flushList() {
+      if (!listType || !listItems.length) {
+        listType = null;
+        listItems = [];
+        return;
+      }
+      if (listType === "ul") {
+        htmlParts.push("<ul>" + listItems.join("") + "</ul>");
+      } else if (listType === "ol") {
+        htmlParts.push("<ol>" + listItems.join("") + "</ol>");
+      } else if (listType === "check") {
+        htmlParts.push('<ul class="md-checklist">' + listItems.join("") + "</ul>");
+      }
+      listType = null;
+      listItems = [];
+    }
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (/^\s*$/.test(line)) {
+        flushPara();
+        flushList();
+        continue;
+      }
+      if (/^\s*---+\s*$/.test(line)) {
+        flushPara();
+        flushList();
+        htmlParts.push("<hr>");
+        continue;
+      }
+      var h2m = /^##\s+(.*)$/.exec(line);
+      var h3m = /^###\s+(.*)$/.exec(line);
+      var h1m = /^#\s+(.*)$/.exec(line);
+      if (h3m) {
+        flushPara();
+        flushList();
+        htmlParts.push("<h3>" + renderInlineMarkdown(h3m[1]) + "</h3>");
+        continue;
+      }
+      if (h2m) {
+        flushPara();
+        flushList();
+        htmlParts.push("<h3>" + renderInlineMarkdown(h2m[1]) + "</h3>");
+        continue;
+      }
+      if (h1m) {
+        flushPara();
+        flushList();
+        htmlParts.push("<h2>" + renderInlineMarkdown(h1m[1]) + "</h2>");
+        continue;
+      }
+      var ckm = /^\s*-\s+\[( |x|X)\]\s*(.*)$/.exec(line);
+      if (ckm) {
+        flushPara();
+        if (listType !== "check") flushList();
+        listType = "check";
+        var checked = ckm[1].toLowerCase() === "x";
+        var itemInline = renderInlineMarkdown(ckm[2]);
+        if (printMode) {
+          var glyph = checked ? "☑" : "☐";
+          listItems.push('<li class="md-check-item' + (checked ? " is-checked" : "") + '"><span class="print-check-glyph">' + glyph + '</span><span class="md-check-text">' + itemInline + "</span></li>");
+        } else {
+          listItems.push(
+            '<li class="md-check-item' + (checked ? " is-checked" : "") + '" data-check="' + (checked ? "1" : "0") + '">' +
+            '<input type="checkbox" class="md-check-box" data-check-idx="' + checkIdx + '"' +
+            (checked ? " checked" : "") +
+            (interactiveChecks ? "" : " disabled") +
+            ' contenteditable="false">' +
+            '<span class="md-check-text">' + itemInline + "</span></li>"
+          );
+        }
+        checkIdx++;
+        continue;
+      }
+      var ulm = /^\s*[-*]\s+(.*)$/.exec(line);
+      if (ulm) {
+        flushPara();
+        if (listType !== "ul") flushList();
+        listType = "ul";
+        listItems.push("<li>" + renderInlineMarkdown(ulm[1]) + "</li>");
+        continue;
+      }
+      var olm = /^\s*\d+\.\s+(.*)$/.exec(line);
+      if (olm) {
+        flushPara();
+        if (listType !== "ol") flushList();
+        listType = "ol";
+        listItems.push("<li>" + renderInlineMarkdown(olm[1]) + "</li>");
+        continue;
+      }
+      flushList();
+      paraLines.push(line);
+    }
+
+    flushPara();
+    flushList();
+    return htmlParts.join("");
+  }
+
+  function wrapInlineMarker(text, openMarker, closeMarker) {
+    if (!text) return "";
+    var close = closeMarker || openMarker;
+    if (!text.trim()) return text;
+    var lead = /^(\s*)/.exec(text)[1];
+    var trail = /(\s*)$/.exec(text)[1];
+    var core = text.slice(lead.length, text.length - trail.length);
+    if (!core) return text;
+    return lead + openMarker + core + close + trail;
+  }
+
+  function serializeInlineNodes(node) {
+    if (!node) return "";
+    if (node.nodeType === 3) {
+      return (node.nodeValue || "").replace(/\u00a0/g, " ").replace(/\u200b/g, "");
+    }
+    if (node.nodeType !== 1) return "";
+    var tag = node.tagName.toUpperCase();
+    if (tag === "BR") return "\n";
+    if (tag === "INPUT") return "";
+    var inner = "";
+    for (var i = 0; i < node.childNodes.length; i++) {
+      inner += serializeInlineNodes(node.childNodes[i]);
+    }
+    if (tag === "STRONG" || tag === "B") return wrapInlineMarker(inner, "**");
+    if (tag === "EM" || tag === "I") return wrapInlineMarker(inner, "*");
+    if (tag === "U") return wrapInlineMarker(inner, "<u>", "</u>");
+    if (tag === "S" || tag === "STRIKE" || tag === "DEL") return wrapInlineMarker(inner, "~~");
+    return inner;
+  }
+
+  function htmlToMarkdown(rootEl) {
+    if (!rootEl) return "";
+    var blocks = [];
+    var looseBuf = "";
+    var divLines = [];
+
+    function flushLoose() {
+      var t = looseBuf.replace(/\n+$/, "").replace(/^\n+/, "");
+      if (t.trim()) blocks.push(t);
+      looseBuf = "";
+    }
+
+    function flushDivs() {
+      if (!divLines.length) return;
+      var joined = divLines.join("\n").replace(/^\n+|\n+$/g, "");
+      if (joined.trim()) blocks.push(joined);
+      divLines = [];
+    }
+
+    function cleanParagraphInline(el) {
+      var txt = serializeInlineNodes(el);
+      // Browser appends a single placeholder <br> at the end of editable <p>/<div>
+      if (el.lastChild && el.lastChild.nodeType === 1 && el.lastChild.tagName.toUpperCase() === "BR") {
+        txt = txt.replace(/\n$/, "");
+      }
+      return txt;
+    }
+
+    for (var i = 0; i < rootEl.childNodes.length; i++) {
+      var child = rootEl.childNodes[i];
+      if (child.nodeType === 3) {
+        flushDivs();
+        looseBuf += (child.nodeValue || "").replace(/\u00a0/g, " ").replace(/\u200b/g, "");
+        continue;
+      }
+      if (child.nodeType !== 1) continue;
+      var tag = child.tagName.toUpperCase();
+
+      if (tag === "H1" || tag === "H2") {
+        flushLoose(); flushDivs();
+        var h1t = cleanParagraphInline(child).replace(/\n+/g, " ").trim();
+        if (h1t) blocks.push("# " + h1t);
+      } else if (tag === "H3" || tag === "H4") {
+        flushLoose(); flushDivs();
+        var h2t = cleanParagraphInline(child).replace(/\n+/g, " ").trim();
+        if (h2t) blocks.push("## " + h2t);
+      } else if (tag === "HR") {
+        flushLoose(); flushDivs();
+        blocks.push("---");
+      } else if (tag === "UL" || tag === "OL") {
+        flushLoose(); flushDivs();
+        var isCheckList = tag === "UL" && child.classList && child.classList.contains("md-checklist");
+        var listLines = [];
+        var olNum = 1;
+        for (var j = 0; j < child.childNodes.length; j++) {
+          var li = child.childNodes[j];
+          if (li.nodeType !== 1 || li.tagName.toUpperCase() !== "LI") continue;
+          var cb = li.querySelector('input[type="checkbox"]');
+          var hasCheckAttr = li.hasAttribute("data-check");
+          var textHost = li.querySelector(".md-check-text") || li;
+          var liText = cleanParagraphInline(textHost).replace(/\n+/g, " ").trim();
+          if (isCheckList || cb || hasCheckAttr) {
+            var isDone = cb ? !!cb.checked : (li.getAttribute("data-check") === "1");
+            listLines.push("- [" + (isDone ? "x" : " ") + "] " + liText);
+          } else if (tag === "OL") {
+            listLines.push(olNum + ". " + liText);
+            olNum++;
+          } else {
+            listLines.push("- " + liText);
+          }
+        }
+        if (listLines.length) blocks.push(listLines.join("\n"));
+      } else if (tag === "P") {
+        flushLoose(); flushDivs();
+        var pt = cleanParagraphInline(child);
+        if (pt.trim()) blocks.push(pt.replace(/[ \t]+\n/g, "\n"));
+      } else if (tag === "DIV") {
+        flushLoose();
+        var dt = cleanParagraphInline(child);
+        if (!dt.trim()) {
+          flushDivs();
+        } else {
+          divLines.push(dt.replace(/[ \t]+\n/g, "\n"));
+        }
+      } else if (tag === "BR") {
+        flushDivs();
+        looseBuf += "\n";
+      } else {
+        flushDivs();
+        looseBuf += serializeInlineNodes(child);
+      }
+    }
+
+    flushLoose();
+    flushDivs();
+    return blocks.join("\n\n").replace(/\n{3,}/g, "\n\n").replace(/[ \t]+$/gm, "").trim();
+  }
+
+  function markdownToPlainText(md) {
+    var raw = String(md == null ? "" : md).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    if (!raw.trim()) return "";
+    var lines = raw.split("\n");
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (/^\s*---+\s*$/.test(line)) {
+        out.push("────");
+        continue;
+      }
+      line = line.replace(/^#{1,3}\s+/, "");
+      line = line.replace(/^\s*-\s+\[(x|X)\]\s*/, "[x] ");
+      line = line.replace(/^\s*-\s+\[ \]\s*/, "[ ] ");
+      line = line.replace(/^\s*[-*]\s+/, "• ");
+      line = line.replace(/<\/?u>/g, "");
+      line = line.replace(/\*\*([^\n*](?:[^\n]*?[^\n*])?)\*\*/g, "$1");
+      line = line.replace(/~~([^\n~](?:[^\n]*?[^\n~])?)~~/g, "$1");
+      line = line.replace(/(^|[^*])\*([^\s*](?:[^\n*]*?[^\s*])?)\*(?=[^*]|$)/g, "$1$2");
+      out.push(line);
+    }
+    return out.join("\n").trim();
+  }
+
+  function sanitizePastedHtml(htmlStr) {
+    var dropTags = {
+      SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, NOSCRIPT: 1,
+      LINK: 1, META: 1, SVG: 1, IMG: 1, FORM: 1, INPUT: 1, BUTTON: 1,
+      TEXTAREA: 1, SELECT: 1, VIDEO: 1, AUDIO: 1, CANVAS: 1, HEAD: 1
+    };
+    var tagMap = {
+      STRONG: "strong", B: "strong",
+      EM: "em", I: "em",
+      U: "u",
+      S: "s", STRIKE: "s", DEL: "s",
+      H1: "h2", H2: "h2", H3: "h3", H4: "h3",
+      UL: "ul", OL: "ol", LI: "li",
+      P: "p", DIV: "div", BR: "br", HR: "hr"
+    };
+    var parser = new DOMParser();
+    var doc = parser.parseFromString(String(htmlStr || ""), "text/html");
+    var outRoot = document.createElement("div");
+
+    function walk(src, dst) {
+      for (var i = 0; i < src.childNodes.length; i++) {
+        var node = src.childNodes[i];
+        if (node.nodeType === 3) {
+          dst.appendChild(document.createTextNode(node.nodeValue || ""));
+        } else if (node.nodeType === 1) {
+          var upper = node.tagName.toUpperCase();
+          if (dropTags[upper]) continue;
+          var mapped = tagMap[upper];
+          if (mapped) {
+            var cleanEl = document.createElement(mapped);
+            if (mapped !== "br" && mapped !== "hr") {
+              walk(node, cleanEl);
+            }
+            dst.appendChild(cleanEl);
+          } else if (upper === "TR") {
+            var trDiv = document.createElement("div");
+            walk(node, trDiv);
+            dst.appendChild(trDiv);
+          } else if (upper === "TD" || upper === "TH") {
+            walk(node, dst);
+            dst.appendChild(document.createTextNode(" "));
+          } else {
+            walk(node, dst);
+          }
+        }
+      }
+    }
+
+    if (doc && doc.body) walk(doc.body, outRoot);
+    return outRoot.innerHTML;
+  }
+
+  function toggleMarkdownCheckbox(md, checkboxIndex, checked) {
+    var raw = String(md == null ? "" : md).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    var lines = raw.split("\n");
+    var seen = 0;
+    for (var i = 0; i < lines.length; i++) {
+      var m = /^(\s*-\s+\[)( |x|X)(\])(.*)$/.exec(lines[i]);
+      if (m) {
+        if (seen === checkboxIndex) {
+          lines[i] = m[1] + (checked ? "x" : " ") + m[3] + m[4];
+          break;
+        }
+        seen++;
+      }
+    }
+    return lines.join("\n");
+  }
+
+  var TOOLBAR_ITEMS = [
+    {cmd: "bold", label: "<strong>G</strong>", title: "Gras (Ctrl+B)"},
+    {cmd: "italic", label: "<em>I</em>", title: "Italique (Ctrl+I)"},
+    {cmd: "underline", label: "<u>S</u>", title: "Souligné (Ctrl+U)"},
+    {cmd: "strike", label: "<s>B</s>", title: "Barré (Ctrl+Shift+X)"},
+    {sep: true},
+    {cmd: "heading", label: "H", title: "Sous-titre (## )"},
+    {sep: true},
+    {cmd: "ul", label: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg>', title: "Liste à puces (- )"},
+    {cmd: "ol", label: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="10" y1="6" x2="20" y2="6"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/><path d="M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1" stroke-width="1.8"/></svg>', title: "Liste numérotée (1. )"},
+    {cmd: "check", label: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="M4.5 8l1 1 2-2"/><line x1="12" y1="8" x2="21" y2="8"/><rect x="3" y="14" width="6" height="6" rx="1"/><line x1="12" y1="17" x2="21" y2="17"/></svg>', title: "Checklist ([ ] )"},
+    {sep: true},
+    {cmd: "hr", label: "—", title: "Ligne séparatrice (---)"},
+    {cmd: "clear", label: "T<sub>x</sub>", title: "Effacer le formatage"}
+  ];
+
+  function createRichEditor(opts) {
+    var wrap = document.createElement("div");
+    wrap.className = "rich-editor";
+
+    var toolbar = document.createElement("div");
+    toolbar.className = "rich-toolbar";
+    toolbar.setAttribute("role", "toolbar");
+    toolbar.setAttribute("aria-label", "Mise en forme");
+
+    var body = document.createElement("div");
+    body.className = "rich-body md-render";
+    body.setAttribute("contenteditable", "true");
+    body.setAttribute("role", "textbox");
+    body.setAttribute("aria-multiline", "true");
+    body.setAttribute("aria-label", opts.ariaLabel || "Zone de texte");
+    body.setAttribute("data-placeholder", opts.placeholder || "");
+    body.setAttribute("spellcheck", "true");
+    if (opts.minHeight) {
+      body.style.minHeight = opts.minHeight + "px";
+    }
+
+    var isComposing = false;
+    var lastEmitted = String(opts.value || "");
+    var btnMap = {};
+
+    function updateEmptyFlag() {
+      var hasHrOrCheck = !!body.querySelector("hr, li.md-check-item");
+      var plain = (body.textContent || "").replace(/\u200b/g, "").replace(/\u00a0/g, " ").trim();
+      body.setAttribute("data-empty", (!hasHrOrCheck && !plain) ? "true" : "false");
+    }
+
+    function setHtmlFromMarkdown(md) {
+      var clean = String(md || "");
+      body.innerHTML = clean.trim() ? markdownToHtml(clean, {interactiveChecks: true}) : "";
+      lastEmitted = htmlToMarkdown(body);
+      updateEmptyFlag();
+    }
+
+    function emitChange() {
+      updateEmptyFlag();
+      var md = htmlToMarkdown(body);
+      if (md !== lastEmitted) {
+        lastEmitted = md;
+        if (typeof opts.onChange === "function") opts.onChange(md);
+      }
+    }
+
+    function getClosestBlock(node) {
+      var cur = node && node.nodeType === 3 ? node.parentNode : node;
+      while (cur && cur !== body) {
+        var t = cur.tagName ? cur.tagName.toUpperCase() : "";
+        if (t === "P" || t === "DIV" || t === "H2" || t === "H3" || t === "LI") return cur;
+        cur = cur.parentNode;
+      }
+      return null;
+    }
+
+    function placeCaret(el, atEnd) {
+      var sel = window.getSelection();
+      if (!sel) return;
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(!atEnd);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+
+    function makeCheckItem(textHtml, checked) {
+      var li = document.createElement("li");
+      li.className = "md-check-item" + (checked ? " is-checked" : "");
+      li.setAttribute("data-check", checked ? "1" : "0");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.className = "md-check-box";
+      cb.checked = !!checked;
+      cb.setAttribute("contenteditable", "false");
+      var span = document.createElement("span");
+      span.className = "md-check-text";
+      if (textHtml) span.innerHTML = textHtml;
+      else span.appendChild(document.createElement("br"));
+      li.appendChild(cb);
+      li.appendChild(span);
+      return li;
+    }
+
+    function isBrNode(n) {
+      return !!(n && n.nodeType === 1 && n.tagName.toUpperCase() === "BR");
+    }
+
+    function isBlockTagNode(n) {
+      if (!n || n.nodeType !== 1) return false;
+      var t = n.tagName.toUpperCase();
+      return t === "P" || t === "DIV" || t === "H1" || t === "H2" || t === "H3" || t === "H4" || t === "UL" || t === "OL" || t === "HR";
+    }
+
+    function directChildOf(container, node) {
+      var cur = node;
+      while (cur && cur.parentNode !== container) {
+        cur = cur.parentNode;
+      }
+      return cur || null;
+    }
+
+    function hasMeaningfulNodes(nodes) {
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (n.nodeType === 3 && (n.nodeValue || "").replace(/\u200b/g, "").length > 0) return true;
+        if (n.nodeType === 1 && !isBrNode(n)) return true;
+      }
+      return false;
+    }
+
+    function getVisualLineBounds(container, anchorNode, anchorOffset) {
+      var children = Array.prototype.slice.call(container.childNodes);
+      if (!children.length) return null;
+      var idx = -1;
+      if (anchorNode === container) {
+        if (anchorOffset >= children.length) {
+          idx = children.length - 1;
+          if (isBrNode(children[idx])) {
+            return {children: children, start: children.length, end: children.length - 1, hasPrevBr: true, hasNextBr: false};
+          }
+        } else {
+          idx = anchorOffset;
+          if (isBrNode(children[idx])) {
+            var s0 = idx;
+            while (s0 > 0 && !isBrNode(children[s0 - 1]) && !isBlockTagNode(children[s0 - 1])) s0--;
+            return {children: children, start: s0, end: idx - 1, hasPrevBr: s0 > 0 && isBrNode(children[s0 - 1]), hasNextBr: true};
+          }
+        }
+      } else {
+        var dc = directChildOf(container, anchorNode);
+        if (!dc || isBlockTagNode(dc)) return null;
+        idx = children.indexOf(dc);
+      }
+      if (idx === -1) return null;
+      var start = idx;
+      while (start > 0 && !isBrNode(children[start - 1]) && !isBlockTagNode(children[start - 1])) {
+        start--;
+      }
+      var end = idx;
+      while (end < children.length - 1 && !isBrNode(children[end + 1]) && !isBlockTagNode(children[end + 1])) {
+        end++;
+      }
+      return {
+        children: children,
+        start: start,
+        end: end,
+        hasPrevBr: start > 0 && isBrNode(children[start - 1]),
+        hasNextBr: end < children.length - 1 && isBrNode(children[end + 1])
+      };
+    }
+
+    function isolateCurrentVisualLine(anchorNode, anchorOffset) {
+      if (!anchorNode || !body.contains(anchorNode)) return null;
+      var block = getClosestBlock(anchorNode);
+      if (block && block.tagName !== "P" && block.tagName !== "DIV") {
+        return block;
+      }
+      if (!block) {
+        var bareBounds = getVisualLineBounds(body, anchorNode, anchorOffset);
+        if (!bareBounds) return null;
+        var wrapP = document.createElement("p");
+        var refNode = bareBounds.start < bareBounds.children.length ? bareBounds.children[bareBounds.start] : null;
+        body.insertBefore(wrapP, refNode);
+        for (var bi = bareBounds.start; bi <= bareBounds.end; bi++) {
+          wrapP.appendChild(bareBounds.children[bi]);
+        }
+        if (bareBounds.hasPrevBr && wrapP.previousSibling && isBrNode(wrapP.previousSibling)) {
+          body.removeChild(wrapP.previousSibling);
+        }
+        if (bareBounds.hasNextBr && wrapP.nextSibling && isBrNode(wrapP.nextSibling)) {
+          body.removeChild(wrapP.nextSibling);
+        }
+        if (!wrapP.childNodes.length) wrapP.appendChild(document.createElement("br"));
+        return wrapP;
+      }
+      if (block.parentNode !== body || !block.querySelector("br")) {
+        return block;
+      }
+      var bounds = getVisualLineBounds(block, anchorNode, anchorOffset);
+      if (!bounds) return block;
+      var beforeEnd = bounds.hasPrevBr ? bounds.start - 1 : bounds.start;
+      var afterStart = bounds.hasNextBr ? bounds.end + 2 : bounds.end + 1;
+      var beforeNodes = bounds.children.slice(0, beforeEnd);
+      var lineNodes = bounds.children.slice(bounds.start, bounds.end + 1);
+      var afterNodes = bounds.children.slice(afterStart);
+
+      if (!hasMeaningfulNodes(beforeNodes) && !hasMeaningfulNodes(afterNodes)) {
+        return block;
+      }
+
+      var frag = document.createDocumentFragment();
+      if (hasMeaningfulNodes(beforeNodes)) {
+        var prevP = document.createElement("p");
+        for (var k = 0; k < beforeNodes.length; k++) prevP.appendChild(beforeNodes[k]);
+        frag.appendChild(prevP);
+      }
+      var curP = document.createElement("p");
+      for (var m = 0; m < lineNodes.length; m++) curP.appendChild(lineNodes[m]);
+      if (!curP.childNodes.length) curP.appendChild(document.createElement("br"));
+      frag.appendChild(curP);
+      if (hasMeaningfulNodes(afterNodes)) {
+        var nextP = document.createElement("p");
+        for (var n = 0; n < afterNodes.length; n++) nextP.appendChild(afterNodes[n]);
+        frag.appendChild(nextP);
+      }
+      body.replaceChild(frag, block);
+      return curP;
+    }
+
+    function isAtStartOfVisualLine(anchorTextNode) {
+      var block = getClosestBlock(anchorTextNode);
+      var container = block || body;
+      if (block && block.tagName !== "P" && block.tagName !== "DIV") return false;
+      var cur = anchorTextNode;
+      while (cur && cur !== container) {
+        var prev = cur.previousSibling;
+        while (prev) {
+          if (isBrNode(prev) || isBlockTagNode(prev)) return true;
+          var txt = (prev.textContent || "").replace(/\u200b/g, "");
+          if (txt.length > 0) return false;
+          prev = prev.previousSibling;
+        }
+        cur = cur.parentNode;
+      }
+      return true;
+    }
+
+    function getCurrentVisualLineText(anchorNode, anchorOffset) {
+      var block = getClosestBlock(anchorNode);
+      if (block && block.tagName !== "P" && block.tagName !== "DIV") return null;
+      var container = block || body;
+      var bounds = getVisualLineBounds(container, anchorNode, anchorOffset);
+      if (!bounds) return "";
+      var txt = "";
+      for (var i = bounds.start; i <= bounds.end; i++) {
+        txt += (bounds.children[i].textContent || "");
+      }
+      return txt.replace(/\u200b/g, "").replace(/\u00a0/g, " ");
+    }
+
+    function toggleHeading() {
+      var sel = window.getSelection();
+      if (!sel || !sel.rangeCount || !body.contains(sel.anchorNode)) {
+        body.focus();
+        var nh = document.createElement("h3");
+        nh.appendChild(document.createElement("br"));
+        body.appendChild(nh);
+        placeCaret(nh, true);
+        emitChange();
+        return;
+      }
+      var block = isolateCurrentVisualLine(sel.anchorNode, sel.anchorOffset);
+      if (block && (block.tagName === "H2" || block.tagName === "H3")) {
+        var p = document.createElement("p");
+        p.innerHTML = block.innerHTML || "<br>";
+        block.parentNode.replaceChild(p, block);
+        placeCaret(p, true);
+      } else if (block && (block.tagName === "P" || block.tagName === "DIV")) {
+        var h3 = document.createElement("h3");
+        h3.innerHTML = block.innerHTML || "<br>";
+        block.parentNode.replaceChild(h3, block);
+        placeCaret(h3, true);
+      } else {
+        try { document.execCommand("formatBlock", false, "H3"); } catch (e) {}
+      }
+      emitChange();
+    }
+
+    function toggleChecklist(initialChecked) {
+      var sel = window.getSelection();
+      if (!sel || !sel.rangeCount || !body.contains(sel.anchorNode)) {
+        body.focus();
+      }
+      sel = window.getSelection();
+      var rawBlock = (sel && sel.rangeCount) ? getClosestBlock(sel.anchorNode) : null;
+      if (rawBlock && rawBlock.tagName === "LI" && rawBlock.classList.contains("md-check-item")) {
+        var parentUl = rawBlock.parentNode;
+        var span = rawBlock.querySelector(".md-check-text");
+        var p = document.createElement("p");
+        p.innerHTML = span ? span.innerHTML : "<br>";
+        if (parentUl.childNodes.length === 1) {
+          parentUl.parentNode.replaceChild(p, parentUl);
+        } else {
+          parentUl.parentNode.insertBefore(p, parentUl.nextSibling);
+          parentUl.removeChild(rawBlock);
+        }
+        placeCaret(p, true);
+        emitChange();
+        return;
+      }
+      var block = (sel && sel.rangeCount && body.contains(sel.anchorNode))
+        ? isolateCurrentVisualLine(sel.anchorNode, sel.anchorOffset)
+        : null;
+      var ul = document.createElement("ul");
+      ul.className = "md-checklist";
+      var innerHtml = block ? block.innerHTML : "";
+      if (innerHtml === "<br>") innerHtml = "";
+      var li = makeCheckItem(innerHtml, !!initialChecked);
+      ul.appendChild(li);
+      if (block && block.parentNode === body) {
+        body.replaceChild(ul, block);
+      } else {
+        body.appendChild(ul);
+      }
+      placeCaret(li.querySelector(".md-check-text"), true);
+      emitChange();
+    }
+
+    function insertSeparator() {
+      body.focus();
+      var sel = window.getSelection();
+      var block = (sel && sel.rangeCount && body.contains(sel.anchorNode))
+        ? isolateCurrentVisualLine(sel.anchorNode, sel.anchorOffset)
+        : null;
+      var hr = document.createElement("hr");
+      var nextP = document.createElement("p");
+      nextP.appendChild(document.createElement("br"));
+      if (block && block.parentNode === body) {
+        if (!(block.textContent || "").trim()) {
+          body.replaceChild(hr, block);
+        } else {
+          body.insertBefore(hr, block.nextSibling);
+        }
+        body.insertBefore(nextP, hr.nextSibling);
+      } else {
+        body.appendChild(hr);
+        body.appendChild(nextP);
+      }
+      placeCaret(nextP, false);
+      emitChange();
+    }
+
+    function clearFormatting() {
+      body.focus();
+      try { document.execCommand("removeFormat", false, null); } catch (e) {}
+      var sel = window.getSelection();
+      var block = (sel && sel.rangeCount) ? getClosestBlock(sel.anchorNode) : null;
+      if (block && (block.tagName === "H2" || block.tagName === "H3")) {
+        var p = document.createElement("p");
+        p.textContent = block.textContent || "";
+        block.parentNode.replaceChild(p, block);
+        placeCaret(p, true);
+      }
+      emitChange();
+    }
+
+    function runCommand(cmd) {
+      if (cmd === "heading") { toggleHeading(); }
+      else if (cmd === "check") { toggleChecklist(false); }
+      else if (cmd === "hr") { insertSeparator(); }
+      else if (cmd === "clear") { clearFormatting(); }
+      else {
+        body.focus();
+        var map = {
+          bold: "bold",
+          italic: "italic",
+          underline: "underline",
+          strike: "strikeThrough",
+          ul: "insertUnorderedList",
+          ol: "insertOrderedList"
+        };
+        if (map[cmd]) {
+          try { document.execCommand(map[cmd], false, null); } catch (e) {}
+        }
+        emitChange();
+      }
+      updateToolbarState();
+    }
+
+    function updateToolbarState() {
+      if (!wrap.isConnected) {
+        document.removeEventListener("selectionchange", updateToolbarState);
+        return;
+      }
+      var sel = window.getSelection();
+      var inside = !!(sel && sel.rangeCount && body.contains(sel.anchorNode));
+      var states = {bold: false, italic: false, underline: false, strike: false, heading: false, ul: false, ol: false, check: false};
+      if (inside) {
+        try {
+          states.bold = document.queryCommandState("bold");
+          states.italic = document.queryCommandState("italic");
+          states.underline = document.queryCommandState("underline");
+          states.strike = document.queryCommandState("strikeThrough");
+        } catch (e) {}
+        var cur = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentNode : sel.anchorNode;
+        while (cur && cur !== body) {
+          var t = cur.tagName ? cur.tagName.toUpperCase() : "";
+          if (t === "H2" || t === "H3") states.heading = true;
+          if (t === "OL") states.ol = true;
+          if (t === "UL") {
+            if (cur.classList && cur.classList.contains("md-checklist")) states.check = true;
+            else states.ul = true;
+          }
+          cur = cur.parentNode;
+        }
+      }
+      Object.keys(states).forEach(function (k) {
+        if (btnMap[k]) btnMap[k].classList.toggle("active", !!states[k]);
+      });
+    }
+
+    function tryLiveMarkdownShortcuts(inputEvent) {
+      if (isComposing || (inputEvent && inputEvent.isComposing)) return;
+      var sel = window.getSelection();
+      if (!sel || !sel.rangeCount || !sel.isCollapsed) return;
+      var anchor = sel.anchorNode;
+      if (!anchor || anchor.nodeType !== 3 || !body.contains(anchor)) return;
+      var offset = sel.anchorOffset;
+      var text = anchor.nodeValue || "";
+      var before = text.slice(0, offset).replace(/\u00a0/g, " ");
+      var after = text.slice(offset);
+      var dataChar = inputEvent ? inputEvent.data : "";
+
+      // Raccourcis en début de ligne visuelle (sur espace)
+      if ((dataChar === " " || before.slice(-1) === " ") && isAtStartOfVisualLine(anchor)) {
+        var headingMatch = /^(#{1,2})\s$/.exec(before);
+        var isUlTrigger = /^[-*]\s$/.test(before);
+        var isOlTrigger = /^1\.\s$/.test(before);
+        var ckStart = /^\[(| |x|X)\]\s$/.exec(before);
+
+        if (headingMatch || isUlTrigger || isOlTrigger || ckStart) {
+          anchor.nodeValue = after;
+          var lineBlock = isolateCurrentVisualLine(anchor, 0);
+          var lineHtml = lineBlock ? lineBlock.innerHTML : "";
+          if (lineHtml === "<br>") lineHtml = "";
+          var replacementEl = null;
+          var caretHost = null;
+
+          if (headingMatch) {
+            replacementEl = document.createElement(headingMatch[1].length === 1 ? "h2" : "h3");
+            if (lineHtml) replacementEl.innerHTML = lineHtml;
+            else replacementEl.appendChild(document.createElement("br"));
+            caretHost = replacementEl;
+          } else if (isUlTrigger) {
+            replacementEl = document.createElement("ul");
+            var uLi = document.createElement("li");
+            if (lineHtml) uLi.innerHTML = lineHtml;
+            else uLi.appendChild(document.createElement("br"));
+            replacementEl.appendChild(uLi);
+            caretHost = uLi;
+          } else if (isOlTrigger) {
+            replacementEl = document.createElement("ol");
+            var oLi = document.createElement("li");
+            if (lineHtml) oLi.innerHTML = lineHtml;
+            else oLi.appendChild(document.createElement("br"));
+            replacementEl.appendChild(oLi);
+            caretHost = oLi;
+          } else if (ckStart) {
+            replacementEl = document.createElement("ul");
+            replacementEl.className = "md-checklist";
+            var cLi = makeCheckItem(lineHtml, ckStart[1].toLowerCase() === "x");
+            replacementEl.appendChild(cLi);
+            caretHost = cLi.querySelector(".md-check-text");
+          }
+
+          if (lineBlock && lineBlock.parentNode === body) {
+            body.replaceChild(replacementEl, lineBlock);
+          } else {
+            body.appendChild(replacementEl);
+          }
+          placeCaret(caretHost, false);
+          return;
+        }
+      }
+
+      // Raccourcis inline sur caractère fermant (* ou ~)
+      if (dataChar === "*" || dataChar === "~") {
+        var patterns = [
+          {re: /\*\*([^*\n]+)\*\*$/, tag: "strong"},
+          {re: /~~([^~\n]+)~~$/, tag: "s"},
+          {re: /(?:^|[^*])\*([^*\s\n](?:[^*\n]*[^*\s\n])?)\*$/, tag: "em", singleStar: true}
+        ];
+        for (var p = 0; p < patterns.length; p++) {
+          var pat = patterns[p];
+          var m = pat.re.exec(before);
+          if (!m) continue;
+          var matchStart = m.index;
+          if (pat.singleStar && m[0].charAt(0) !== "*") matchStart += 1;
+          var prefix = before.slice(0, matchStart);
+          var formattedEl = document.createElement(pat.tag);
+          formattedEl.textContent = m[1];
+          var parent = anchor.parentNode;
+          var frag = document.createDocumentFragment();
+          if (prefix) frag.appendChild(document.createTextNode(prefix));
+          frag.appendChild(formattedEl);
+          var afterNode = document.createTextNode(after || "\u200b");
+          frag.appendChild(afterNode);
+          parent.replaceChild(frag, anchor);
+          var r = document.createRange();
+          r.setStart(afterNode, after ? 0 : 1);
+          r.collapse(true);
+          sel.removeAllRanges();
+          sel.addRange(r);
+          return;
+        }
+      }
+    }
+
+    for (var i = 0; i < TOOLBAR_ITEMS.length; i++) {
+      var item = TOOLBAR_ITEMS[i];
+      if (item.sep) {
+        var sep = document.createElement("span");
+        sep.className = "rt-sep";
+        toolbar.appendChild(sep);
+        continue;
+      }
+      (function (it) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "rt-btn";
+        b.setAttribute("data-cmd", it.cmd);
+        b.title = it.title;
+        b.setAttribute("aria-label", it.title);
+        b.innerHTML = it.label;
+        b.tabIndex = -1;
+        b.addEventListener("mousedown", function (e) {
+          e.preventDefault();
+        });
+        b.addEventListener("click", function () {
+          runCommand(it.cmd);
+        });
+        btnMap[it.cmd] = b;
+        toolbar.appendChild(b);
+      })(item);
+    }
+
+    body.addEventListener("compositionstart", function () { isComposing = true; });
+    body.addEventListener("compositionend", function () {
+      isComposing = false;
+      emitChange();
+    });
+
+    body.addEventListener("change", function (e) {
+      if (e.target && e.target.classList && e.target.classList.contains("md-check-box")) {
+        var li = e.target.closest("li.md-check-item");
+        if (li) {
+          li.setAttribute("data-check", e.target.checked ? "1" : "0");
+          li.classList.toggle("is-checked", !!e.target.checked);
+        }
+        emitChange();
+      }
+    });
+
+    body.addEventListener("input", function (e) {
+      tryLiveMarkdownShortcuts(e);
+      emitChange();
+      updateToolbarState();
+    });
+
+    body.addEventListener("paste", function (e) {
+      e.preventDefault();
+      var cd = e.clipboardData || window.clipboardData;
+      if (!cd) return;
+      var htmlData = cd.getData ? cd.getData("text/html") : "";
+      var textData = cd.getData ? cd.getData("text/plain") : "";
+      if (htmlData && htmlData.trim()) {
+        var clean = sanitizePastedHtml(htmlData);
+        try {
+          document.execCommand("insertHTML", false, clean);
+        } catch (err) {
+          document.execCommand("insertText", false, textData || "");
+        }
+      } else if (textData) {
+        var htmlLines = escapeHtml(textData.replace(/\r\n/g, "\n").replace(/\r/g, "\n")).replace(/\n/g, "<br>");
+        try {
+          document.execCommand("insertHTML", false, htmlLines);
+        } catch (err2) {
+          document.execCommand("insertText", false, textData);
+        }
+      }
+      emitChange();
+      updateToolbarState();
+    });
+
+    body.addEventListener("keyup", updateToolbarState);
+    body.addEventListener("mouseup", updateToolbarState);
+
+    var api = {
+      el: wrap,
+      editorEl: body,
+      getValue: function () { return htmlToMarkdown(body); },
+      setValue: function (md) { setHtmlFromMarkdown(md); },
+      focus: function (pos) {
+        body.focus();
+        if (pos === "start") {
+          placeCaret(body, false);
+        } else {
+          placeCaret(body, true);
+        }
+        updateToolbarState();
+      },
+      destroy: function () {
+        document.removeEventListener("selectionchange", updateToolbarState);
+      }
+    };
+
+    body.addEventListener("keydown", function (e) {
+      if (isComposing || e.isComposing) return;
+
+      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        var low = (e.key || "").toLowerCase();
+        if (low === "b") { e.preventDefault(); runCommand("bold"); return; }
+        if (low === "i") { e.preventDefault(); runCommand("italic"); return; }
+        if (low === "u") { e.preventDefault(); runCommand("underline"); return; }
+        if (low === "x" && e.shiftKey) { e.preventDefault(); runCommand("strike"); return; }
+      }
+
+      if (e.key === "Enter") {
+        var sel = window.getSelection();
+        var block = (sel && sel.rangeCount) ? getClosestBlock(sel.anchorNode) : null;
+
+        // --- + Entrée -> séparateur (fonctionne aussi sur ligne nue ou après <br>)
+        var visLineTxt = (sel && sel.rangeCount) ? getCurrentVisualLineText(sel.anchorNode, sel.anchorOffset) : null;
+        if (visLineTxt !== null && /^\s*---+\s*$/.test(visLineTxt)) {
+          e.preventDefault();
+          var hrBlock = isolateCurrentVisualLine(sel.anchorNode, sel.anchorOffset);
+          var hr = document.createElement("hr");
+          var afterP = document.createElement("p");
+          afterP.appendChild(document.createElement("br"));
+          if (hrBlock && hrBlock.parentNode === body) {
+            body.replaceChild(hr, hrBlock);
+            body.insertBefore(afterP, hr.nextSibling);
+          } else {
+            body.appendChild(hr);
+            body.appendChild(afterP);
+          }
+          placeCaret(afterP, false);
+          emitChange();
+          return;
+        }
+
+        // Entrée dans un item checklist -> nouvel item ou sortie si vide
+        if (block && block.tagName === "LI" && block.classList.contains("md-check-item")) {
+          e.preventDefault();
+          var txtSpan = block.querySelector(".md-check-text");
+          var curTxt = txtSpan ? (txtSpan.textContent || "").replace(/\u200b/g, "").trim() : "";
+          var listEl = block.parentNode;
+          if (!curTxt) {
+            var exitP = document.createElement("p");
+            exitP.appendChild(document.createElement("br"));
+            if (listEl.childNodes.length === 1) {
+              listEl.parentNode.replaceChild(exitP, listEl);
+            } else {
+              listEl.parentNode.insertBefore(exitP, listEl.nextSibling);
+              listEl.removeChild(block);
+            }
+            placeCaret(exitP, false);
+          } else {
+            var newLi = makeCheckItem("", false);
+            listEl.insertBefore(newLi, block.nextSibling);
+            placeCaret(newLi.querySelector(".md-check-text"), false);
+          }
+          emitChange();
+          return;
+        }
+
+        // Entrée simple dans un paragraphe : \n (<br>) ; double Entrée : nouveau paragraphe (<p>)
+        if (!e.shiftKey && block && block.tagName === "P") {
+          var range = sel.getRangeAt(0);
+          if (range.collapsed) {
+            var beforeRange = document.createRange();
+            beforeRange.setStart(block, 0);
+            beforeRange.setEnd(range.startContainer, range.startOffset);
+            var fragClone = beforeRange.cloneContents();
+            var prevIsBr = !!(fragClone.lastChild && fragClone.lastChild.nodeType === 1 && fragClone.lastChild.tagName === "BR");
+            if (prevIsBr) {
+              e.preventDefault();
+              var afterRange = document.createRange();
+              afterRange.setStart(range.startContainer, range.startOffset);
+              afterRange.setEnd(block, block.childNodes.length);
+              var afterFrag = afterRange.extractContents();
+              // Remove the trailing <br> from current paragraph
+              if (block.lastChild && block.lastChild.nodeType === 1 && block.lastChild.tagName === "BR") {
+                block.removeChild(block.lastChild);
+              }
+              if (!block.childNodes.length) block.appendChild(document.createElement("br"));
+              var np = document.createElement("p");
+              if (afterFrag.textContent.trim() || afterFrag.querySelector && afterFrag.querySelector("br")) {
+                np.appendChild(afterFrag);
+              } else {
+                np.appendChild(document.createElement("br"));
+              }
+              block.parentNode.insertBefore(np, block.nextSibling);
+              placeCaret(np, false);
+              emitChange();
+              return;
+            }
+            e.preventDefault();
+            try {
+              document.execCommand("insertLineBreak", false, null);
+            } catch (brErr) {
+              var br = document.createElement("br");
+              range.insertNode(br);
+              range.setStartAfter(br);
+              range.collapse(true);
+              sel.removeAllRanges();
+              sel.addRange(range);
+            }
+            emitChange();
+            return;
+          }
+        }
+      }
+
+      if (typeof opts.onKeyDown === "function") {
+        opts.onKeyDown(e, api);
+      }
+    });
+
+    document.addEventListener("selectionchange", updateToolbarState);
+    setHtmlFromMarkdown(opts.value || "");
+    wrap.appendChild(toolbar);
+    wrap.appendChild(body);
+    return api;
+  }
+
+  // ===== TEMPS, DATE DE NAISSANCE & ÂGE =====
   function formatTime(ts) {
     var d = new Date(ts || Date.now());
     var hh = String(d.getHours());
@@ -2837,27 +5413,182 @@ kbd {
     return hh + ":" + mm;
   }
 
+  function getTodayIso(refDate) {
+    var d = refDate ? new Date(refDate.getTime()) : new Date();
+    var y = String(d.getFullYear());
+    var m = String(d.getMonth() + 1);
+    var day = String(d.getDate());
+    if (m.length < 2) m = "0" + m;
+    if (day.length < 2) day = "0" + day;
+    return y + "-" + m + "-" + day;
+  }
+
+  function parseIsoDob(dobStr) {
+    if (typeof dobStr !== "string") return null;
+    var trimmed = dobStr.trim();
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+    if (!m) return null;
+    var y = parseInt(m[1], 10);
+    var mo = parseInt(m[2], 10);
+    var da = parseInt(m[3], 10);
+    if (y < 1900 || mo < 1 || mo > 12 || da < 1 || da > 31) return null;
+    var dt = new Date(y, mo - 1, da);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== da) return null;
+    return dt;
+  }
+
+  function computeAgeParts(dobStr, refDate) {
+    var birth = parseIsoDob(dobStr);
+    if (!birth) return null;
+    var now = refDate ? new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()) : new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (birth.getTime() > today.getTime()) return null;
+
+    var years = today.getFullYear() - birth.getFullYear();
+    var months = today.getMonth() - birth.getMonth();
+    var days = today.getDate() - birth.getDate();
+
+    if (days < 0) {
+      var prevMonthLastDay = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+      days += prevMonthLastDay;
+      months--;
+    }
+    if (months < 0) {
+      months += 12;
+      years--;
+    }
+    return {years: years, months: months, days: days};
+  }
+
+  function formatDobFr(dobStr) {
+    var birth = parseIsoDob(dobStr);
+    if (!birth) return "";
+    var dd = String(birth.getDate());
+    var mm = String(birth.getMonth() + 1);
+    if (dd.length < 2) dd = "0" + dd;
+    if (mm.length < 2) mm = "0" + mm;
+    return dd + "/" + mm + "/" + birth.getFullYear();
+  }
+
+  function formatAgeFromParts(parts) {
+    if (!parts) return "";
+    if (parts.years >= 2) return parts.years + " ans";
+    if (parts.years === 1) return "1 an";
+    if (parts.months >= 1) return parts.months + " mois";
+    return parts.days + " j";
+  }
+
+  function getPatientAgeDisplay(patient, refDate) {
+    if (!patient) return "";
+    if (patient.dob) {
+      var parts = computeAgeParts(patient.dob, refDate);
+      if (parts) return formatAgeFromParts(parts);
+    }
+    var rawAge = (patient.age !== undefined && patient.age !== null) ? String(patient.age).trim() : "";
+    if (!rawAge) return "";
+    var num = parseInt(rawAge, 10);
+    if (!isNaN(num)) {
+      return num === 1 ? "1 an" : (num + " ans");
+    }
+    return rawAge + " ans";
+  }
+
+  function formatAgeWithDob(patient, refDate) {
+    var ageText = getPatientAgeDisplay(patient, refDate);
+    var dobFr = patient && patient.dob ? formatDobFr(patient.dob) : "";
+    if (ageText && dobFr) return ageText + ", né(e) le " + dobFr;
+    if (ageText) return ageText;
+    if (dobFr) return "né(e) le " + dobFr;
+    return "";
+  }
+
+  function setDobHint(text, isError) {
+    var hint = document.getElementById("dobAgeHint");
+    if (!hint) return;
+    hint.textContent = text || "";
+    hint.classList.toggle("visible", !!(text && text.length));
+    hint.classList.toggle("error", !!isError);
+  }
+
+  function syncAgeFromDobInput() {
+    var dobEl = document.getElementById("inputDob");
+    var ageEl = document.getElementById("inputAge");
+    if (!dobEl || !ageEl) return true;
+    var val = dobEl.value.trim();
+    if (!val) {
+      setDobHint("", false);
+      return true;
+    }
+    var parts = computeAgeParts(val);
+    if (!parts) {
+      ageEl.value = "";
+      var parsed = parseIsoDob(val);
+      if (parsed) {
+        setDobHint("La date de naissance ne peut pas être dans le futur.", true);
+      } else {
+        setDobHint("Date de naissance invalide (année ≥ 1900 attendue).", true);
+      }
+      return false;
+    }
+    ageEl.value = String(parts.years);
+    if (parts.years < 1) {
+      setDobHint("Âge calculé : " + formatAgeFromParts(parts) + " (né(e) le " + formatDobFr(val) + ")", false);
+    } else {
+      setDobHint("", false);
+    }
+    return true;
+  }
+
+  function plainTextPreview(str) {
+    if (typeof markdownToPlainText === "function") return markdownToPlainText(str || "");
+    return String(str || "");
+  }
+
   function normalizePatients(rawList) {
     var result = [];
     if (!Array.isArray(rawList)) return result;
     for (var i = 0; i < rawList.length; i++) {
       var p = rawList[i];
       if (!p || typeof p !== "object") continue;
-      if (!p.id) p.id = String(Date.now() + i) + Math.random().toString(36).slice(2);
-      p.name = String(p.name || "Sans nom");
-      if (!p.data || typeof p.data !== "object") p.data = {};
-      if (!p.vitals || typeof p.vitals !== "object") p.vitals = createEmptyVitals();
-      if (typeof p.age === "undefined" || p.age === null) p.age = "";
-      if (typeof p.box === "undefined" || p.box === null) p.box = "";
-      if (typeof p.noAllergy !== "boolean") p.noAllergy = false;
-      if (SEVERITIES.indexOf(p.severity) === -1) p.severity = "white";
-      if (!p.trackers || typeof p.trackers !== "object") p.trackers = {bio: 0, ecg: 0, imagerie: 0, avis: 0};
-      if (typeof p.reason === "undefined" || p.reason === null) p.reason = p.data.motif || "";
-      if (!p.createdAt) {
-        var parsedTs = parseInt(String(p.id).slice(0, 13), 10);
-        p.createdAt = (parsedTs > 1500000000000 && parsedTs < 3000000000000) ? parsedTs : Date.now();
+      var norm = {};
+      norm.id = p.id ? String(p.id) : (String(Date.now() + i) + Math.random().toString(36).slice(2));
+      norm.name = String(p.name || "Sans nom");
+      var rawData = (p.data && typeof p.data === "object") ? p.data : {};
+      norm.data = {};
+      for (var s = 0; s < sections.length; s++) {
+        var sid = sections[s].id;
+        if (sid === "allergies") continue;
+        norm.data[sid] = (typeof rawData[sid] === "string") ? rawData[sid] : "";
       }
-      result.push(p);
+      var rawVitals = (p.vitals && typeof p.vitals === "object") ? p.vitals : {};
+      norm.vitals = createEmptyVitals();
+      for (var v = 0; v < VITAL_FIELDS.length; v++) {
+        var vid = VITAL_FIELDS[v].id;
+        norm.vitals[vid] = (typeof rawVitals[vid] === "string") ? rawVitals[vid] : (rawVitals[vid] != null ? String(rawVitals[vid]) : "");
+      }
+      norm.dob = (typeof p.dob === "string") ? p.dob.trim() : "";
+      norm.age = (typeof p.age === "undefined" || p.age === null) ? "" : String(p.age).trim();
+      norm.box = (typeof p.box === "undefined" || p.box === null) ? "" : String(p.box);
+      norm.noMedAllergy = (typeof p.noMedAllergy === "boolean") ? p.noMedAllergy : false;
+      norm.allergiesMed = norm.noMedAllergy ? "" : ((typeof p.allergiesMed === "string") ? p.allergiesMed : "");
+      norm.allergiesOther = (typeof p.allergiesOther === "string") ? p.allergiesOther : "";
+      norm.severity = SEVERITIES.indexOf(p.severity) !== -1 ? p.severity : "white";
+      var rawTr = (p.trackers && typeof p.trackers === "object") ? p.trackers : {};
+      norm.trackers = {
+        bio: Number(rawTr.bio) || 0,
+        ecg: Number(rawTr.ecg) || 0,
+        imagerie: Number(rawTr.imagerie) || 0,
+        avis: Number(rawTr.avis) || 0
+      };
+      norm.archived = !!p.archived;
+      norm.reason = (typeof p.reason === "string") ? p.reason : (norm.data.motif || "");
+      if (p.createdAt) {
+        norm.createdAt = p.createdAt;
+      } else {
+        var parsedTs = parseInt(String(norm.id).slice(0, 13), 10);
+        norm.createdAt = (parsedTs > 1500000000000 && parsedTs < 3000000000000) ? parsedTs : Date.now();
+      }
+      result.push(norm);
     }
     return result;
   }
@@ -2871,11 +5602,24 @@ kbd {
     }
 
     try {
+      var savedFmt = localStorage.getItem(COPY_FORMAT_KEY);
+      setCopyFormat(savedFmt || "plain");
+    } catch (e) {
+      copyFormat = "plain";
+    }
+
+    tabOrder = DEFAULT_TAB_ORDER.slice();
+    try {
       var saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         var data = JSON.parse(saved);
-        patients = normalizePatients(data.patients);
-        activePatient = data.activePatient || null;
+        if (data && data.version === SCHEMA_VERSION && Array.isArray(data.patients)) {
+          patients = normalizePatients(data.patients);
+          activePatient = data.activePatient || null;
+          if (data.settings && Array.isArray(data.settings.tabOrder)) {
+            tabOrder = normalizeTabOrder(data.settings.tabOrder);
+          }
+        }
       }
     } catch (e) {
       patients = [];
@@ -2885,6 +5629,7 @@ kbd {
     if (!findPatient(activePatient)) {
       activePatient = patients.length ? patients[0].id : null;
     }
+    activeTab = OVERVIEW_TAB;
 
     updateSortUI();
     renderList();
@@ -2894,19 +5639,21 @@ kbd {
 
   function saveData() {
     clearTimeout(saveTimer);
-    setSaveStatus("Sauvegarde...", false);
+    setSaveStatus("syncing", linkedFileHandle ? "Synchro JSON..." : "Sauvegarde...", "Synchro…", "Synchronisation en cours...");
     saveTimer = setTimeout(function () {
       var localOk = true;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({patients: patients, activePatient: activePatient}));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(buildStoragePayload()));
       } catch (e) {
         localOk = false;
       }
 
       if (linkedFileHandle) {
         writeLinkedFile();
+      } else if (localOk) {
+        setSaveStatus("synced", "Enregistré", "OK", "Sauvegardé localement à " + formatTime(Date.now()));
       } else {
-        setSaveStatus(localOk ? "Enregistré" : "Stockage local bloqué", !localOk);
+        setSaveStatus("error", "Stockage bloqué", "Erreur", "Impossible d'écrire dans le stockage local");
       }
     }, 250);
   }
@@ -2963,8 +5710,10 @@ kbd {
       if (currentFilter === "archived" && !p.archived) continue;
       if (currentFilter === "pending" && (!hasPendingTracker(p) || p.archived)) continue;
       if (query) {
-        var motif = (p.data && p.data.motif) ? p.data.motif : "";
-        var haystack = ((p.box || "") + " " + p.name + " " + (p.age || "") + " " + (p.reason || "") + " " + motif).toLowerCase();
+        var motif = (p.data && p.data.motif) ? plainTextPreview(p.data.motif) : "";
+        var dobFr = p.dob ? formatDobFr(p.dob) : "";
+        var ageDisp = getPatientAgeDisplay(p);
+        var haystack = ((p.box || "") + " " + p.name + " " + (p.age || "") + " " + ageDisp + " " + (p.dob || "") + " " + dobFr + " " + (p.reason || "") + " " + motif).toLowerCase();
         if (haystack.indexOf(query) === -1) continue;
       }
       filtered.push(p);
@@ -3010,8 +5759,11 @@ kbd {
     var title = document.getElementById("modalTitle");
     var boxInput = document.getElementById("inputBox");
     var nameInput = document.getElementById("inputName");
+    var dobInput = document.getElementById("inputDob");
     var ageInput = document.getElementById("inputAge");
     var reasonInput = document.getElementById("inputReason");
+    if (dobInput) dobInput.max = getTodayIso();
+    setDobHint("", false);
 
     if (editingPatientId) {
       var p = findPatient(editingPatientId);
@@ -3019,15 +5771,24 @@ kbd {
       title.textContent = "Modifier le patient";
       boxInput.value = p.box || "";
       nameInput.value = p.name;
-      ageInput.value = p.age || "";
-      reasonInput.value = (p.data && p.data.motif) ? p.data.motif : (p.reason || "");
+      if (dobInput) dobInput.value = p.dob || "";
+      if (p.dob && computeAgeParts(p.dob)) {
+        syncAgeFromDobInput();
+      } else {
+        ageInput.value = p.age || "";
+      }
+      var rawMotif = (p.data && p.data.motif) ? p.data.motif : (p.reason || "");
+      reasonInput.value = plainTextPreview(rawMotif).replace(/\r?\n+/g, " ").trim();
+      initialModalMotifInput = reasonInput.value;
       selectModalSeverity(p.severity || "white");
     } else {
       title.textContent = "Nouveau patient";
       boxInput.value = "";
       nameInput.value = "";
+      if (dobInput) dobInput.value = "";
       ageInput.value = "";
       reasonInput.value = "";
+      initialModalMotifInput = "";
       selectModalSeverity("white");
     }
 
@@ -3059,22 +5820,203 @@ kbd {
     modal.setAttribute("aria-hidden", "true");
   }
 
+  // ===== MODALE PARAMÈTRES & RÉORDONNANCEMENT DES ONGLETS =====
+  function openSettingsModal() {
+    var modal = document.getElementById("settingsModal");
+    if (!modal) return;
+    if (modal.classList.contains("open")) {
+      closeSettingsModal();
+      return;
+    }
+    var curTheme = document.documentElement.getAttribute("data-theme") || "light";
+    var tBtns = document.querySelectorAll("#settingsThemeGroup [data-theme-opt]");
+    for (var i = 0; i < tBtns.length; i++) {
+      var act = tBtns[i].getAttribute("data-theme-opt") === curTheme;
+      tBtns[i].classList.toggle("active", act);
+      tBtns[i].setAttribute("aria-pressed", act ? "true" : "false");
+    }
+    syncCopyFormatUI();
+    renderSettingsTabOrder();
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+  }
+
+  function closeSettingsModal() {
+    var modal = document.getElementById("settingsModal");
+    if (!modal) return;
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  function moveTabInOrder(fromIdx, toIdx) {
+    if (fromIdx === toIdx) return;
+    if (fromIdx < 0 || fromIdx >= tabOrder.length || toIdx < 0 || toIdx >= tabOrder.length) return;
+    var item = tabOrder.splice(fromIdx, 1)[0];
+    tabOrder.splice(toIdx, 0, item);
+    renderSettingsTabOrder();
+    renderPatient();
+    saveData();
+  }
+
+  function resetTabOrder() {
+    tabOrder = DEFAULT_TAB_ORDER.slice();
+    renderSettingsTabOrder();
+    renderPatient();
+    saveData();
+    showSnackbar("Ordre des onglets réinitialisé");
+  }
+
+  function renderSettingsTabOrder() {
+    var listEl = document.getElementById("settingsTabOrderList");
+    if (!listEl) return;
+    var ordered = getOrderedTabs();
+    var frag = document.createDocumentFragment();
+    var dragFromIdx = -1;
+    var dragOverIdx = -1;
+
+    function clearDragClasses() {
+      var rows = listEl.querySelectorAll(".tab-order-row");
+      for (var r = 0; r < rows.length; r++) {
+        rows[r].classList.remove("dragging", "drag-over");
+      }
+    }
+
+    for (var i = 0; i < ordered.length; i++) {
+      (function (tab, idx) {
+        var row = document.createElement("div");
+        row.className = "tab-order-row";
+        row.setAttribute("data-tab-id", tab.id);
+        row.setAttribute("data-idx", String(idx));
+
+        var handle = document.createElement("span");
+        handle.className = "tab-drag-handle";
+        handle.textContent = "⋮⋮";
+        handle.title = "Glisser pour réordonner";
+        handle.setAttribute("aria-hidden", "true");
+
+        handle.addEventListener("pointerdown", function (e) {
+          if (e.button && e.button !== 0) return;
+          e.preventDefault();
+          dragFromIdx = idx;
+          dragOverIdx = idx;
+          row.classList.add("dragging");
+          try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+
+          function onMove(mv) {
+            var rows = listEl.querySelectorAll(".tab-order-row");
+            var targetIdx = dragFromIdx;
+            for (var k = 0; k < rows.length; k++) {
+              var rect = rows[k].getBoundingClientRect();
+              rows[k].classList.remove("drag-over");
+              if (mv.clientY >= rect.top && mv.clientY <= rect.bottom) {
+                targetIdx = k;
+              }
+            }
+            if (mv.clientY < rows[0].getBoundingClientRect().top) targetIdx = 0;
+            if (mv.clientY > rows[rows.length - 1].getBoundingClientRect().bottom) targetIdx = rows.length - 1;
+            dragOverIdx = targetIdx;
+            if (dragOverIdx !== dragFromIdx && rows[dragOverIdx]) {
+              rows[dragOverIdx].classList.add("drag-over");
+            }
+          }
+
+          function onUp(up) {
+            try { handle.releasePointerCapture(up.pointerId); } catch (err) {}
+            handle.removeEventListener("pointermove", onMove);
+            handle.removeEventListener("pointerup", onUp);
+            handle.removeEventListener("pointercancel", onUp);
+            clearDragClasses();
+            if (dragFromIdx !== -1 && dragOverIdx !== -1 && dragFromIdx !== dragOverIdx) {
+              moveTabInOrder(dragFromIdx, dragOverIdx);
+            }
+            dragFromIdx = -1;
+            dragOverIdx = -1;
+          }
+
+          handle.addEventListener("pointermove", onMove);
+          handle.addEventListener("pointerup", onUp);
+          handle.addEventListener("pointercancel", onUp);
+        });
+
+        var num = document.createElement("span");
+        num.className = "tab-order-num";
+        num.textContent = String(idx + 1);
+
+        var nameWrap = document.createElement("span");
+        nameWrap.className = "tab-order-name";
+        nameWrap.appendChild(document.createTextNode(tab.title));
+        if (tab.isOverview) {
+          var badge = document.createElement("span");
+          badge.className = "tab-default-tag";
+          badge.textContent = "Par défaut";
+          nameWrap.appendChild(badge);
+        }
+
+        var btns = document.createElement("div");
+        btns.className = "tab-order-btns";
+
+        var upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "tab-move-btn tab-move-up";
+        upBtn.textContent = "↑";
+        upBtn.title = "Monter " + tab.title;
+        upBtn.setAttribute("aria-label", "Monter " + tab.title);
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener("click", function () { moveTabInOrder(idx, idx - 1); });
+
+        var downBtn = document.createElement("button");
+        downBtn.type = "button";
+        downBtn.className = "tab-move-btn tab-move-down";
+        downBtn.textContent = "↓";
+        downBtn.title = "Descendre " + tab.title;
+        downBtn.setAttribute("aria-label", "Descendre " + tab.title);
+        downBtn.disabled = idx === ordered.length - 1;
+        downBtn.addEventListener("click", function () { moveTabInOrder(idx, idx + 1); });
+
+        btns.appendChild(upBtn);
+        btns.appendChild(downBtn);
+
+        row.appendChild(handle);
+        row.appendChild(num);
+        row.appendChild(nameWrap);
+        row.appendChild(btns);
+        frag.appendChild(row);
+      })(ordered[i], i);
+    }
+    setChildren(listEl, [frag]);
+  }
+
   function handlePatientSubmit(e) {
     e.preventDefault();
     var box = document.getElementById("inputBox").value.trim();
     var name = document.getElementById("inputName").value.trim();
+    var dobEl = document.getElementById("inputDob");
+    var dob = dobEl ? dobEl.value.trim() : "";
     var age = document.getElementById("inputAge").value.trim();
-    var motif = document.getElementById("inputReason").value.trim();
+    var reasonRaw = document.getElementById("inputReason").value;
+    var motif = reasonRaw.trim();
     if (!name) return;
+
+    if (dob) {
+      if (!syncAgeFromDobInput()) {
+        if (dobEl) dobEl.focus();
+        return;
+      }
+      var dobParts = computeAgeParts(dob);
+      age = dobParts ? String(dobParts.years) : "";
+    }
 
     if (editingPatientId) {
       var p = findPatient(editingPatientId);
       if (p) {
         p.box = box;
         p.name = name;
+        p.dob = dob;
         p.age = age;
-        p.reason = motif;
-        p.data.motif = motif;
+        if (reasonRaw !== initialModalMotifInput) {
+          p.reason = plainTextPreview(motif);
+          p.data.motif = motif;
+        }
         p.severity = selectedModalSeverity;
       }
     } else {
@@ -3084,9 +6026,12 @@ kbd {
         createdAt: now,
         box: box,
         name: name,
+        dob: dob,
         age: age,
-        reason: motif,
-        noAllergy: false,
+        reason: plainTextPreview(motif),
+        noMedAllergy: false,
+        allergiesMed: "",
+        allergiesOther: "",
         severity: selectedModalSeverity,
         trackers: {bio: 0, ecg: 0, imagerie: 0, avis: 0},
         vitals: createEmptyVitals(),
@@ -3095,7 +6040,9 @@ kbd {
       };
       patients.unshift(patient);
       activePatient = patient.id;
-      activeTab = "motif";
+      activeTab = OVERVIEW_TAB;
+      overviewEditingId = null;
+      overviewVitalsOpen = false;
     }
 
     closePatientModal();
@@ -3172,6 +6119,8 @@ kbd {
 
   function selectPatient(id) {
     activePatient = id;
+    overviewEditingId = null;
+    overviewVitalsOpen = false;
     saveData();
     renderList();
     renderPatient();
@@ -3198,6 +6147,9 @@ kbd {
 
   function selectTab(tabId, focusMode) {
     activeTab = tabId;
+    if (tabId !== OVERVIEW_TAB) {
+      lastClinicalTab = tabId;
+    }
     var patient = findPatient(activePatient);
     var host = document.getElementById("panelHost");
 
@@ -3222,6 +6174,22 @@ kbd {
             firstVital.select();
             return;
           }
+        }
+        var richBodies = document.querySelectorAll(".tab-panel .rich-body");
+        var richBody = (tabId === "allergies" && focusMode === "end" && richBodies.length > 1)
+          ? richBodies[richBodies.length - 1]
+          : richBodies[0];
+        if (richBody) {
+          richBody.focus();
+          var sel = window.getSelection();
+          if (sel) {
+            var r = document.createRange();
+            r.selectNodeContents(richBody);
+            r.collapse(focusMode === "start");
+            sel.removeAllRanges();
+            sel.addRange(r);
+          }
+          return;
         }
         var ta = document.querySelector(".tab-textarea");
         if (ta) {
@@ -3278,10 +6246,10 @@ kbd {
         nameRow.appendChild(patientName);
 
         var allergySt = getAllergyStatus(patient);
-        if (allergySt.state === "allergy") {
+        if (allergySt.medState === "allergy") {
           var al = document.createElement("span");
           al.className = "allergy-indicator";
-          al.title = "Allergie : " + allergySt.text;
+          al.title = "Allergie méd. : " + allergySt.medPlain;
           nameRow.appendChild(al);
         }
 
@@ -3289,8 +6257,9 @@ kbd {
         meta.className = "patient-meta";
         meta.setAttribute("data-role", "meta");
         var timeText = formatTime(patient.createdAt);
-        var ageText = patient.age ? (patient.age + " ans") : "Âge N/R";
-        var motifVal = (patient.data && patient.data.motif) ? patient.data.motif : (patient.reason || "Motif non renseigné");
+        var ageText = getPatientAgeDisplay(patient) || "Âge N/R";
+        var motifRaw = (patient.data && patient.data.motif) ? plainTextPreview(patient.data.motif) : (patient.reason || "");
+        var motifVal = motifRaw.trim() || "Motif non renseigné";
         meta.textContent = timeText + " · " + ageText + " · " + String(motifVal).split("\n")[0];
 
         details.appendChild(nameRow);
@@ -3343,19 +6312,21 @@ kbd {
   }
 
   // ===== COPIE (AVEC REPLI FILE://) & IMPRESSION =====
-  function copyTextToClipboard(text) {
+  function copyTextToClipboard(text, successMsg) {
+    var msg = successMsg || "Observation copiée dans le presse-papiers";
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
-        showSnackbar("Observation copiée dans le presse-papiers");
+        showSnackbar(msg);
       }, function () {
-        fallbackCopy(text);
+        fallbackCopy(text, msg);
       });
     } else {
-      fallbackCopy(text);
+      fallbackCopy(text, msg);
     }
   }
 
-  function fallbackCopy(text) {
+  function fallbackCopy(text, successMsg) {
+    var msg = successMsg || "Observation copiée dans le presse-papiers";
     var ta = document.createElement("textarea");
     ta.value = text;
     ta.style.position = "fixed";
@@ -3365,20 +6336,19 @@ kbd {
     ta.select();
     try {
       document.execCommand("copy");
-      showSnackbar("Observation copiée dans le presse-papiers");
+      showSnackbar(msg);
     } catch (e) {
       showSnackbar("Impossible de copier automatiquement");
     }
     document.body.removeChild(ta);
   }
 
-  function copyActivePatient() {
-    var patient = findPatient(activePatient);
-    if (!patient) return;
+  function formatPatientForCopy(patient, fmt) {
+    var mode = VALID_COPY_FORMATS.indexOf(fmt) !== -1 ? fmt : "plain";
     var boxPrefix = patient.box ? ("[" + patient.box.toUpperCase() + "] ") : "";
-    var ageStr = patient.age ? (" (" + patient.age + " ans)") : "";
-    var lines = ["DOSSIER PATIENT : " + boxPrefix + patient.name.toUpperCase() + ageStr + " — Arrivée " + formatTime(patient.createdAt)];
-    lines.push("====================================================");
+    var ageWithDob = formatAgeWithDob(patient);
+    var ageStr = ageWithDob ? (" (" + ageWithDob + ")") : "";
+    var arrivalStr = formatTime(patient.createdAt);
 
     var trackerStates = [];
     for (var t = 0; t < TRACKERS.length; t++) {
@@ -3387,33 +6357,162 @@ kbd {
       if (s === 1) trackerStates.push(tr.label + ": En attente");
       else if (s === 2) trackerStates.push(tr.label + ": Vu/Fait");
     }
-    if (trackerStates.length) lines.push("Suivi : " + trackerStates.join(" | "));
 
     var allergySt = getAllergyStatus(patient);
     var vitalsLine = formatVitalsLine(patient);
+    var orderedCopySecs = getOrderedClinicalSections();
 
-    for (var i = 0; i < sections.length; i++) {
-      var sec = sections[i];
-      if (sec.id === "allergies") {
-        if (allergySt.state === "allergy") lines.push("\n[ALLERGIES]\n" + allergySt.text);
-        else if (allergySt.state === "none") lines.push("\n[ALLERGIES]\nAucune allergie connue");
-        continue;
+    function buildPlain() {
+      var lines = ["DOSSIER PATIENT : " + boxPrefix + patient.name.toUpperCase() + ageStr + " — Arrivée " + arrivalStr];
+      lines.push("====================================================");
+      if (trackerStates.length) lines.push("Suivi : " + trackerStates.join(" | "));
+      for (var i = 0; i < orderedCopySecs.length; i++) {
+        var sec = orderedCopySecs[i];
+        if (sec.id === "allergies") {
+          if (allergySt.hasAny) {
+            var aLines = [];
+            if (allergySt.medState === "allergy") {
+              aLines.push("Médicamenteuses : " + allergySt.medPlain);
+            } else if (allergySt.medState === "none") {
+              aLines.push("Médicamenteuses : Aucune allergie médicamenteuse connue");
+            } else {
+              aLines.push("Médicamenteuses : Non renseignées");
+            }
+            if (allergySt.hasOther) {
+              aLines.push("Alimentaires / environnementales : " + allergySt.otherPlain);
+            }
+            lines.push("\n[ALLERGIES]\n" + aLines.join("\n"));
+          }
+          continue;
+        }
+        if (sec.id === "examen") {
+          var examRaw = (patient.data && patient.data.examen) ? patient.data.examen.trim() : "";
+          var examPlain = markdownToPlainText(examRaw);
+          if (vitalsLine || examPlain) {
+            var block = [];
+            if (vitalsLine) block.push("Constantes : " + vitalsLine);
+            if (examPlain) block.push(examPlain);
+            lines.push("\n[EXAMEN CLINIQUE]\n" + block.join("\n"));
+          }
+          continue;
+        }
+        var raw = (patient.data && patient.data[sec.id]) ? patient.data[sec.id].trim() : "";
+        var plainVal = markdownToPlainText(raw);
+        if (plainVal) lines.push("\n[" + sec.title.toUpperCase() + "]\n" + plainVal);
       }
-      if (sec.id === "examen") {
-        var examVal = (patient.data && patient.data.examen) ? patient.data.examen.trim() : "";
-        if (vitalsLine || examVal) {
-          var block = [];
-          if (vitalsLine) block.push("Constantes : " + vitalsLine);
-          if (examVal) block.push(examVal);
-          lines.push("\n[EXAMEN CLINIQUE]\n" + block.join("\n"));
+      return lines.join("\n");
+    }
+
+    if (mode === "plain") {
+      return {text: buildPlain()};
+    }
+
+    if (mode === "markdown") {
+      var mdLines = ["# DOSSIER PATIENT : " + boxPrefix + patient.name.toUpperCase() + ageStr + " — Arrivée " + arrivalStr];
+      if (trackerStates.length) mdLines.push("\n**Suivi :** " + trackerStates.join(" | "));
+      for (var m = 0; m < orderedCopySecs.length; m++) {
+        var mSec = orderedCopySecs[m];
+        if (mSec.id === "allergies") {
+          if (allergySt.hasAny) {
+            var mAllLines = [];
+            if (allergySt.medState === "allergy") {
+              mAllLines.push("**Médicamenteuses :** " + allergySt.medText);
+            } else if (allergySt.medState === "none") {
+              mAllLines.push("**Médicamenteuses :** Aucune allergie médicamenteuse connue");
+            } else {
+              mAllLines.push("**Médicamenteuses :** Non renseignées");
+            }
+            if (allergySt.hasOther) {
+              mAllLines.push("**Alimentaires / environnementales :** " + allergySt.otherText);
+            }
+            mdLines.push("\n## " + mSec.title + "\n" + mAllLines.join("\n"));
+          }
+          continue;
+        }
+        if (mSec.id === "examen") {
+          var mExam = (patient.data && patient.data.examen) ? patient.data.examen.trim() : "";
+          if (vitalsLine || mExam) {
+            var mBlock = [];
+            if (vitalsLine) mBlock.push("**Constantes :** " + vitalsLine);
+            if (mExam) mBlock.push(mExam);
+            mdLines.push("\n## " + mSec.title + "\n" + mBlock.join("\n\n"));
+          }
+          continue;
+        }
+        var mVal = (patient.data && patient.data[mSec.id]) ? patient.data[mSec.id].trim() : "";
+        if (mVal) mdLines.push("\n## " + mSec.title + "\n" + mVal);
+      }
+      return {text: mdLines.join("\n")};
+    }
+
+    // mode === "rich"
+    var hParts = ["<div><h2>" + escapeHtml(boxPrefix + patient.name.toUpperCase() + ageStr) + " — Arrivée " + escapeHtml(arrivalStr) + "</h2>"];
+    if (trackerStates.length) {
+      hParts.push("<p><strong>Suivi :</strong> " + escapeHtml(trackerStates.join(" | ")) + "</p>");
+    }
+    for (var r = 0; r < orderedCopySecs.length; r++) {
+      var rSec = orderedCopySecs[r];
+      if (rSec.id === "allergies") {
+        if (allergySt.hasAny) {
+          hParts.push("<h3>" + escapeHtml(rSec.title) + "</h3>");
+          if (allergySt.medState === "allergy") {
+            hParts.push("<p><strong>Médicamenteuses :</strong></p>" + markdownToHtml(allergySt.medText, {printMode: true}));
+          } else if (allergySt.medState === "none") {
+            hParts.push("<p><strong>Médicamenteuses :</strong> Aucune allergie médicamenteuse connue</p>");
+          } else {
+            hParts.push("<p><strong>Médicamenteuses :</strong> Non renseignées</p>");
+          }
+          if (allergySt.hasOther) {
+            hParts.push("<p><strong>Alimentaires / environnementales :</strong></p>" + markdownToHtml(allergySt.otherText, {printMode: true}));
+          }
         }
         continue;
       }
-      var val = (patient.data && patient.data[sec.id]) ? patient.data[sec.id].trim() : "";
-      if (val) lines.push("\n[" + sec.title.toUpperCase() + "]\n" + val);
+      if (rSec.id === "examen") {
+        var rExam = (patient.data && patient.data.examen) ? patient.data.examen.trim() : "";
+        if (vitalsLine || rExam) {
+          hParts.push("<h3>" + escapeHtml(rSec.title) + "</h3>");
+          if (vitalsLine) hParts.push("<p><strong>Constantes :</strong> " + escapeHtml(vitalsLine) + "</p>");
+          if (rExam) hParts.push(markdownToHtml(rExam, {printMode: true}));
+        }
+        continue;
+      }
+      var rVal = (patient.data && patient.data[rSec.id]) ? patient.data[rSec.id].trim() : "";
+      if (rVal) {
+        hParts.push("<h3>" + escapeHtml(rSec.title) + "</h3>" + markdownToHtml(rVal, {printMode: true}));
+      }
+    }
+    hParts.push("</div>");
+    return {text: buildPlain(), html: hParts.join("")};
+  }
+
+  function copyActivePatient() {
+    var patient = findPatient(activePatient);
+    if (!patient) return;
+    var fmt = getCopyFormat();
+    var payload = formatPatientForCopy(patient, fmt);
+
+    if (fmt === "rich" && payload.html) {
+      if (navigator.clipboard && navigator.clipboard.write && typeof window.ClipboardItem === "function") {
+        try {
+          var item = new window.ClipboardItem({
+            "text/html": new Blob([payload.html], {type: "text/html"}),
+            "text/plain": new Blob([payload.text], {type: "text/plain"})
+          });
+          navigator.clipboard.write([item]).then(function () {
+            showSnackbar("Observation copiée (texte riche)");
+          }, function () {
+            copyTextToClipboard(payload.text, "Texte riche bloqué — copié en texte brut");
+          });
+          return;
+        } catch (e) {}
+      }
+      copyTextToClipboard(payload.text, "Texte riche indisponible — copié en texte brut");
+      return;
     }
 
-    copyTextToClipboard(lines.join("\n"));
+    var label = fmt === "markdown" ? "Observation copiée (Markdown)" : "Observation copiée (texte brut)";
+    copyTextToClipboard(payload.text, label);
   }
 
   function buildPrintPatientNode(patient) {
@@ -3426,7 +6525,8 @@ kbd {
     var title = document.createElement("div");
     title.className = "print-patient-title";
     var boxTxt = patient.box ? ("[" + patient.box + "] ") : "";
-    var ageTxt = patient.age ? (" — " + patient.age + " ans") : "";
+    var ageDobTxt = formatAgeWithDob(patient);
+    var ageTxt = ageDobTxt ? (" — " + ageDobTxt) : "";
     title.textContent = boxTxt + patient.name + ageTxt;
 
     var meta = document.createElement("div");
@@ -3458,8 +6558,9 @@ kbd {
     var allergySt = getAllergyStatus(patient);
     var vitalsLine = formatVitalsLine(patient);
 
-    for (var i = 0; i < sections.length; i++) {
-      var s = sections[i];
+    var orderedPrintSecs = getOrderedClinicalSections();
+    for (var i = 0; i < orderedPrintSecs.length; i++) {
+      var s = orderedPrintSecs[i];
       if (s.id === "examen") {
         var examVal = (patient.data && patient.data.examen) ? patient.data.examen.trim() : "";
         if (!vitalsLine && !examVal) continue;
@@ -3480,39 +6581,81 @@ kbd {
         }
         if (examVal) {
           var exBody = document.createElement("div");
-          exBody.className = "print-section-body";
-          exBody.textContent = examVal;
+          exBody.className = "print-section-body md-render";
+          exBody.innerHTML = markdownToHtml(examVal, {printMode: true});
           exEl.appendChild(exBody);
         }
         card.appendChild(exEl);
         continue;
       }
 
-      var val = "";
-      var isAllergyAlertBox = false;
       if (s.id === "allergies") {
-        if (allergySt.state === "allergy") {
-          val = allergySt.text;
-          isAllergyAlertBox = true;
-        } else if (allergySt.state === "none") {
-          val = "Aucune allergie connue";
+        if (!allergySt.hasAny) continue;
+        hasAnyContent = true;
+
+        var alSec = document.createElement("div");
+        alSec.className = "print-section";
+        var alTitle = document.createElement("div");
+        alTitle.className = "print-section-title";
+        alTitle.textContent = s.title;
+        alSec.appendChild(alTitle);
+
+        if (allergySt.medState === "allergy") {
+          var medBox = document.createElement("div");
+          medBox.className = "print-allergy-box";
+          var medSubLbl = document.createElement("div");
+          medSubLbl.className = "print-allergy-sublabel";
+          medSubLbl.textContent = "Médicamenteuses :";
+          var medBody = document.createElement("div");
+          medBody.className = "print-section-body md-render";
+          medBody.innerHTML = markdownToHtml(allergySt.medText, {printMode: true});
+          medBox.appendChild(medSubLbl);
+          medBox.appendChild(medBody);
+          alSec.appendChild(medBox);
+        } else if (allergySt.medState === "none") {
+          var medNone = document.createElement("div");
+          medNone.className = "print-section-body";
+          medNone.textContent = "Médicamenteuses : Aucune allergie médicamenteuse connue";
+          alSec.appendChild(medNone);
+        } else {
+          var medUnk = document.createElement("div");
+          medUnk.className = "print-section-body";
+          medUnk.textContent = "Médicamenteuses : Non renseignées";
+          alSec.appendChild(medUnk);
         }
-      } else {
-        val = (patient.data && patient.data[s.id]) ? patient.data[s.id].trim() : "";
+
+        if (allergySt.hasOther) {
+          var othWrap = document.createElement("div");
+          othWrap.className = "print-allergy-other";
+          var othSubLbl = document.createElement("div");
+          othSubLbl.className = "print-allergy-sublabel";
+          othSubLbl.textContent = "Alimentaires / environnementales :";
+          var othBody = document.createElement("div");
+          othBody.className = "print-section-body md-render";
+          othBody.innerHTML = markdownToHtml(allergySt.otherText, {printMode: true});
+          othWrap.appendChild(othSubLbl);
+          othWrap.appendChild(othBody);
+          alSec.appendChild(othWrap);
+        }
+
+        card.appendChild(alSec);
+        continue;
       }
+
+      var val = (patient.data && patient.data[s.id]) ? patient.data[s.id].trim() : "";
       if (!val) continue;
       hasAnyContent = true;
 
       var secEl = document.createElement("div");
-      secEl.className = isAllergyAlertBox ? "print-section print-allergy-box" : "print-section";
+      secEl.className = "print-section";
 
       var stTitle = document.createElement("div");
       stTitle.className = "print-section-title";
       stTitle.textContent = s.title;
 
       var stBody = document.createElement("div");
-      stBody.className = "print-section-body";
-      stBody.textContent = val;
+      stBody.className = "print-section-body md-render";
+      stBody.innerHTML = markdownToHtml(val, {printMode: true});
 
       secEl.appendChild(stTitle);
       secEl.appendChild(stBody);
@@ -3572,12 +6715,9 @@ kbd {
   // ===== MISE À JOUR DES CHAMPS =====
   function handleFieldUpdate(patient, sectionId, value) {
     patient.data[sectionId] = value;
-    var nonEmpty = value.trim().length > 0;
+    var nonEmpty = markdownToPlainText(value).trim().length > 0;
 
     if (sectionId === "allergies") {
-      if (nonEmpty && patient.noAllergy) {
-        patient.noAllergy = false;
-      }
       syncAllergyUI(patient);
       saveData();
       return;
@@ -3590,88 +6730,501 @@ kbd {
     }
 
     if (sectionId === "motif") {
-      patient.reason = value;
+      var motifPlain = plainTextPreview(value);
+      patient.reason = motifPlain;
       var activeItemMeta = document.querySelector('.patient-item[data-id="' + patient.id + '"] [data-role="meta"]');
       if (activeItemMeta) {
         var timeText = formatTime(patient.createdAt);
-        var ageText = patient.age ? (patient.age + " ans") : "Âge N/R";
-        var motifText = (value || "Motif non renseigné").split("\n")[0];
+        var ageText = getPatientAgeDisplay(patient) || "Âge N/R";
+        var motifText = (motifPlain.trim() || "Motif non renseigné").split("\n")[0];
         activeItemMeta.textContent = timeText + " · " + ageText + " · " + motifText;
       }
+    }
+
+    if (activeTab === OVERVIEW_TAB) {
+      updateOverviewFilledCount(patient);
     }
 
     saveData();
   }
 
+  // ===== VUE GLOBALE — OPTION A =====
+  function isSectionFilled(patient, secId) {
+    if (!patient) return false;
+    if (secId === "allergies") return getAllergyStatus(patient).hasAny;
+    var raw = (patient.data && patient.data[secId]) ? patient.data[secId] : "";
+    return markdownToPlainText(raw).trim().length > 0;
+  }
+
+  function countFilledSections(patient) {
+    var secs = getOrderedClinicalSections();
+    var count = 0;
+    for (var i = 0; i < secs.length; i++) {
+      if (isSectionFilled(patient, secs[i].id)) count++;
+    }
+    return count;
+  }
+
+  function updateOverviewFilledCount(patient) {
+    var el = document.getElementById("ovFilledCount");
+    if (!el) return;
+    var total = sections.length;
+    var filled = countFilledSections(patient);
+    el.textContent = filled + " / " + total + " rubrique" + (filled > 1 ? "s" : "") + " renseignée" + (filled > 1 ? "s" : "");
+  }
+
+  function populateOverviewVitalsChips(container, patient) {
+    var nodes = [];
+    var vitals = patient.vitals || {};
+    for (var i = 0; i < VITAL_FIELDS.length; i++) {
+      var v = VITAL_FIELDS[i];
+      var val = (vitals[v.id] || "").trim();
+      if (!val) continue;
+      var pill = document.createElement("span");
+      pill.className = "ov-vital-pill";
+      var strong = document.createElement("strong");
+      strong.textContent = v.label;
+      var span = document.createElement("span");
+      span.textContent = val + v.suffix;
+      pill.appendChild(strong);
+      pill.appendChild(span);
+      nodes.push(pill);
+    }
+    if (!nodes.length) {
+      var ph = document.createElement("span");
+      ph.className = "ov-vitals-placeholder";
+      ph.textContent = "+ Constantes vitales (PA, FC, SpO2, T°, FR, HGT, EVA)";
+      nodes.push(ph);
+    }
+    setChildren(container, nodes);
+  }
+
+  function refreshOverviewPreservingScroll(patient, focusSectionId) {
+    var host = document.getElementById("panelHost");
+    if (!host || activeTab !== OVERVIEW_TAB) return;
+    var prevFlow = host.querySelector(".overview-flow");
+    var prevScroll = prevFlow ? prevFlow.scrollTop : 0;
+    renderOverviewPanel(patient, host);
+    var nextFlow = host.querySelector(".overview-flow");
+    if (nextFlow && !focusSectionId) {
+      nextFlow.scrollTop = prevScroll;
+    }
+    if (focusSectionId) {
+      var editingCard = host.querySelector('.ov-card.is-editing[data-section="' + focusSectionId + '"]');
+      if (editingCard && typeof editingCard.scrollIntoView === "function") {
+        try { editingCard.scrollIntoView({block: "nearest", behavior: "smooth"}); } catch (e) {}
+      }
+      requestAnimationFrame(function () {
+        var rb = host.querySelector('.ov-card.is-editing[data-section="' + focusSectionId + '"] .rich-body');
+        if (rb) {
+          rb.focus();
+          var sel = window.getSelection();
+          if (sel) {
+            var r = document.createRange();
+            r.selectNodeContents(rb);
+            r.collapse(false);
+            sel.removeAllRanges();
+            sel.addRange(r);
+          }
+        }
+      });
+    }
+  }
+
+  function openOverviewInlineEdit(patient, secId) {
+    overviewEditingId = secId;
+    refreshOverviewPreservingScroll(patient, secId);
+  }
+
+  function closeOverviewInlineEdit() {
+    var patient = findPatient(activePatient);
+    if (!patient || overviewEditingId === null) return;
+    overviewEditingId = null;
+    activeMedEditorApi = null;
+    refreshOverviewPreservingScroll(patient, null);
+  }
+
+  function renderOverviewPanel(patient, host) {
+    activeMedEditorApi = null;
+    var flow = document.createElement("div");
+    flow.className = "overview-flow";
+
+    // 1. Barre de synthèse compacte
+    var toolbar = document.createElement("div");
+    toolbar.className = "ov-toolbar";
+
+    var countEl = document.createElement("span");
+    countEl.className = "ov-count";
+    countEl.id = "ovFilledCount";
+    var filledCount = countFilledSections(patient);
+    countEl.textContent = filledCount + " / " + sections.length + " rubrique" + (filledCount > 1 ? "s" : "") + " renseignée" + (filledCount > 1 ? "s" : "");
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.id = "btnOverviewToggleEmpty";
+    toggleBtn.className = "ov-toggle-btn" + (overviewShowEmpty ? " active" : "");
+    toggleBtn.textContent = overviewShowEmpty ? "Synthèse" : "Afficher vides";
+    toggleBtn.title = overviewShowEmpty ? "Masquer les rubriques vides en puces +" : "Afficher toutes les rubriques dans l'ordre";
+    toggleBtn.addEventListener("click", function () {
+      overviewShowEmpty = !overviewShowEmpty;
+      refreshOverviewPreservingScroll(patient, null);
+    });
+
+    toolbar.appendChild(countEl);
+    toolbar.appendChild(toggleBtn);
+    flow.appendChild(toolbar);
+
+    // 2. Bandeau Constantes compact (dépliable sur place)
+    var vitHas = hasVitals(patient);
+    var vitWrap = document.createElement("div");
+    vitWrap.className = "ov-vitals-wrap" + (!vitHas ? " is-empty" : "") + (overviewVitalsOpen ? " is-open" : "");
+
+    var vitTrigger = document.createElement("button");
+    vitTrigger.type = "button";
+    vitTrigger.id = "btnOverviewVitals";
+    vitTrigger.className = "ov-vitals-trigger";
+    vitTrigger.setAttribute("aria-expanded", overviewVitalsOpen ? "true" : "false");
+
+    var vitChips = document.createElement("div");
+    vitChips.id = "ovVitalsChips";
+    vitChips.className = "ov-vitals-chips";
+    populateOverviewVitalsChips(vitChips, patient);
+
+    var vitAction = document.createElement("span");
+    vitAction.className = "ov-vitals-action";
+    vitAction.textContent = overviewVitalsOpen ? "Fermer" : (vitHas ? "Éditer" : "Saisir");
+
+    vitTrigger.appendChild(vitChips);
+    vitTrigger.appendChild(vitAction);
+    vitTrigger.addEventListener("click", function () {
+      overviewVitalsOpen = !overviewVitalsOpen;
+      refreshOverviewPreservingScroll(patient, null);
+      if (overviewVitalsOpen) {
+        requestAnimationFrame(function () {
+          var firstV = document.querySelector("#panelHost .vital-input");
+          if (firstV) firstV.focus();
+        });
+      }
+    });
+    vitWrap.appendChild(vitTrigger);
+
+    if (overviewVitalsOpen) {
+      vitWrap.appendChild(buildVitalsGrid(patient, false));
+    }
+    flow.appendChild(vitWrap);
+
+    // 3. Bandeau Alerte Allergie médicamenteuse (strictement si medState === "allergy")
+    var allergySt = getAllergyStatus(patient);
+    var banner = document.createElement("button");
+    banner.type = "button";
+    banner.id = "overviewAllergyBanner";
+    banner.className = "ov-alert-banner";
+    banner.style.display = allergySt.medState === "allergy" ? "flex" : "none";
+    banner.title = "Cliquer pour modifier les allergies";
+
+    var bContent = document.createElement("div");
+    bContent.className = "ov-alert-content";
+    var bTitle = document.createElement("div");
+    bTitle.className = "ov-alert-title";
+    bTitle.textContent = "⚠ Allergies médicamenteuses";
+    var bBody = document.createElement("div");
+    bBody.className = "overview-alert-body md-render";
+    if (allergySt.medState === "allergy") {
+      bBody.innerHTML = markdownToHtml(allergySt.medText);
+    }
+    bContent.appendChild(bTitle);
+    bContent.appendChild(bBody);
+
+    var bEdit = document.createElement("span");
+    bEdit.className = "ov-btn";
+    bEdit.textContent = "Éditer";
+
+    banner.appendChild(bContent);
+    banner.appendChild(bEdit);
+    banner.addEventListener("click", function () {
+      openOverviewInlineEdit(patient, "allergies");
+    });
+    flow.appendChild(banner);
+
+    // 4. Flux des rubriques dans l'ordre clinique de tabOrder
+    var overviewSecs = getOrderedClinicalSections();
+    var emptySecs = [];
+
+    for (var i = 0; i < overviewSecs.length; i++) {
+      (function (s) {
+        var isAllergy = s.id === "allergies";
+        var isExamen = s.id === "examen";
+        var isEditing = overviewEditingId === s.id;
+        var isFilled = isSectionFilled(patient, s.id);
+        var val = (patient.data && patient.data[s.id]) ? patient.data[s.id] : "";
+
+        if (isEditing) {
+          var editCard = document.createElement("div");
+          editCard.className = "ov-card is-editing" +
+            (isAllergy && allergySt.medState === "allergy" ? " allergy-active" : "") +
+            (isAllergy && allergySt.medState === "none" ? " allergy-clear" : "");
+          editCard.setAttribute("data-section", s.id);
+          editCard.setAttribute("data-ov-entry", s.id);
+
+          var eHead = document.createElement("div");
+          eHead.className = "ov-card-head";
+
+          var eTitle = document.createElement("span");
+          eTitle.className = "ov-card-title";
+          eTitle.textContent = s.title;
+
+          var eActions = document.createElement("div");
+          eActions.className = "ov-card-actions";
+
+          if (isExamen && !overviewVitalsOpen) {
+            var vitBtn = document.createElement("button");
+            vitBtn.type = "button";
+            vitBtn.className = "ov-btn";
+            vitBtn.textContent = "+ Constantes";
+            vitBtn.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              overviewVitalsOpen = true;
+              refreshOverviewPreservingScroll(patient, null);
+              requestAnimationFrame(function () {
+                var firstV = document.querySelector("#panelHost .vital-input");
+                if (firstV) firstV.focus();
+              });
+            });
+            eActions.appendChild(vitBtn);
+          }
+
+          var tabBtn = document.createElement("button");
+          tabBtn.type = "button";
+          tabBtn.className = "ov-btn";
+          tabBtn.textContent = "Onglet ↗";
+          tabBtn.title = "Ouvrir en plein écran";
+          tabBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            selectTab(s.id, "end");
+          });
+
+          var doneBtn = document.createElement("button");
+          doneBtn.type = "button";
+          doneBtn.className = "ov-btn done-btn";
+          doneBtn.textContent = "Terminer";
+          doneBtn.title = "Revenir à la lecture (Échap)";
+          doneBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            closeOverviewInlineEdit();
+          });
+
+          eActions.appendChild(tabBtn);
+          eActions.appendChild(doneBtn);
+          eHead.appendChild(eTitle);
+          eHead.appendChild(eActions);
+          editCard.appendChild(eHead);
+
+          if (isAllergy) {
+            var alEd = buildAllergiesEditor(patient, {
+              compact: false,
+              chainTabs: false
+            });
+            editCard.appendChild(alEd.el);
+          } else {
+            var richEd = createRichEditor({
+              value: val,
+              minHeight: 220,
+              ariaLabel: s.title,
+              placeholder: isExamen
+                ? "Saisir l'examen clinique (cardio-pulmonaire, abdominal, neuro, cutané...)..."
+                : "Saisir : " + s.title.toLowerCase() + "...",
+              onChange: function (md) {
+                handleFieldUpdate(patient, s.id, md);
+              }
+            });
+            editCard.appendChild(richEd.el);
+          }
+
+          flow.appendChild(editCard);
+          return;
+        }
+
+        if (isFilled) {
+          var card = document.createElement("div");
+          card.className = "ov-card" +
+            (isAllergy && allergySt.medState === "allergy" ? " allergy-active" : "") +
+            (isAllergy && allergySt.medState === "none" ? " allergy-clear" : "");
+          card.setAttribute("data-section", s.id);
+          card.setAttribute("data-ov-entry", s.id);
+
+          var head = document.createElement("div");
+          head.className = "ov-card-head";
+
+          var cTitle = document.createElement("span");
+          cTitle.className = "ov-card-title";
+          cTitle.textContent = s.title;
+
+          var cActions = document.createElement("div");
+          cActions.className = "ov-card-actions";
+
+          var editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "ov-btn";
+          editBtn.textContent = "✎ Éditer";
+          editBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            openOverviewInlineEdit(patient, s.id);
+          });
+
+          var openTabBtn = document.createElement("button");
+          openTabBtn.type = "button";
+          openTabBtn.className = "ov-btn";
+          openTabBtn.textContent = "Onglet ↗";
+          openTabBtn.title = "Ouvrir en plein écran";
+          openTabBtn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            selectTab(s.id, "end");
+          });
+
+          cActions.appendChild(editBtn);
+          cActions.appendChild(openTabBtn);
+          head.appendChild(cTitle);
+          head.appendChild(cActions);
+          card.appendChild(head);
+
+          if (isAllergy) {
+            card.appendChild(buildAllergiesReadNode(patient, function (field, idx, checked) {
+              patient[field] = toggleMarkdownCheckbox(patient[field] || "", idx, checked);
+              var targetCard = card;
+              var cb = targetCard.querySelector('.allergy-read-sub' + (field === "allergiesMed" ? '.med-alert' : ':not(.med-alert)') + ' input.md-check-box[data-check-idx="' + idx + '"]');
+              if (cb) {
+                var li = cb.closest("li.md-check-item");
+                if (li) {
+                  li.classList.toggle("is-checked", checked);
+                  li.setAttribute("data-check", checked ? "1" : "0");
+                }
+              }
+              syncAllergyUI(patient);
+              saveData();
+            }));
+          } else {
+            var bodyEl = document.createElement("div");
+            bodyEl.className = "ov-card-body md-render";
+            bodyEl.innerHTML = markdownToHtml(val, {interactiveChecks: true});
+            bodyEl.addEventListener("click", function (ev) {
+              if (ev.target && ev.target.classList && ev.target.classList.contains("md-check-box")) {
+                ev.stopPropagation();
+              }
+            });
+            bodyEl.addEventListener("change", function (ev) {
+              if (ev.target && ev.target.classList && ev.target.classList.contains("md-check-box")) {
+                ev.stopPropagation();
+                var cbIdx = parseInt(ev.target.getAttribute("data-check-idx"), 10);
+                if (!isNaN(cbIdx)) {
+                  var isDone = !!ev.target.checked;
+                  patient.data[s.id] = toggleMarkdownCheckbox(patient.data[s.id] || "", cbIdx, isDone);
+                  var li = ev.target.closest("li.md-check-item");
+                  if (li) {
+                    li.classList.toggle("is-checked", isDone);
+                    li.setAttribute("data-check", isDone ? "1" : "0");
+                  }
+                  saveData();
+                }
+              }
+            });
+            card.appendChild(bodyEl);
+          }
+
+          card.addEventListener("click", function (ev) {
+            if (ev.target && ev.target.closest && ev.target.closest("button, input.md-check-box, label")) return;
+            var sel = window.getSelection ? window.getSelection() : null;
+            if (sel && !sel.isCollapsed && card.contains(sel.anchorNode)) return;
+            openOverviewInlineEdit(patient, s.id);
+          });
+
+          flow.appendChild(card);
+          return;
+        }
+
+        // Rubrique vide et non éditée
+        if (overviewShowEmpty) {
+          var row = document.createElement("button");
+          row.type = "button";
+          row.className = "ov-empty-row";
+          row.setAttribute("data-section", s.id);
+          row.setAttribute("data-ov-entry", s.id);
+          var rName = document.createElement("span");
+          rName.textContent = "+ " + s.title;
+          var rSub = document.createElement("small");
+          rSub.textContent = "Non renseigné";
+          row.appendChild(rName);
+          row.appendChild(rSub);
+          row.addEventListener("click", function () {
+            openOverviewInlineEdit(patient, s.id);
+          });
+          flow.appendChild(row);
+        } else {
+          emptySecs.push(s);
+        }
+      })(overviewSecs[i]);
+    }
+
+    // 5. Plateau des puces + Rubrique (mode Synthèse)
+    var showQuickNoMed = allergySt.medState === "unknown" && overviewEditingId !== "allergies";
+    if (!overviewShowEmpty && (emptySecs.length > 0 || showQuickNoMed)) {
+      var tray = document.createElement("div");
+      tray.className = "ov-chips-tray";
+
+      if (filledCount === 0 && !overviewEditingId) {
+        var welcome = document.createElement("p");
+        welcome.className = "ov-welcome";
+        welcome.textContent = "Aucune note pour l'instant — cliquez sur une rubrique ci-dessous pour commencer la saisie.";
+        tray.appendChild(welcome);
+      }
+
+      var trayLbl = document.createElement("div");
+      trayLbl.className = "ov-tray-label";
+      trayLbl.textContent = "Ajouter une rubrique";
+      tray.appendChild(trayLbl);
+
+      var chipsList = document.createElement("div");
+      chipsList.className = "ov-chips-list";
+
+      for (var eIdx = 0; eIdx < emptySecs.length; eIdx++) {
+        (function (es) {
+          var chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "ov-add-chip";
+          chip.setAttribute("data-section", es.id);
+          chip.textContent = "+ " + es.short;
+          chip.title = "Saisir : " + es.title;
+          chip.addEventListener("click", function () {
+            openOverviewInlineEdit(patient, es.id);
+          });
+          chipsList.appendChild(chip);
+        })(emptySecs[eIdx]);
+      }
+
+      if (showQuickNoMed) {
+        var qChip = document.createElement("button");
+        qChip.type = "button";
+        qChip.id = "ovQuickNoMedAllergy";
+        qChip.className = "ov-quick-chip";
+        qChip.textContent = "✓ Aucune allergie méd.";
+        qChip.title = "Valider l'absence d'allergie médicamenteuse en 1 clic";
+        qChip.addEventListener("click", function () {
+          setNoMedAllergy(patient, true);
+          refreshOverviewPreservingScroll(patient, null);
+        });
+        chipsList.appendChild(qChip);
+      }
+
+      tray.appendChild(chipsList);
+      flow.appendChild(tray);
+    }
+
+    setChildren(host, [flow]);
+  }
+
   // ===== RENDU PANNEAU D'ONGLET ACTIF =====
   function renderActiveTabPanel(patient, host) {
     if (activeTab === OVERVIEW_TAB) {
-      var grid = document.createElement("div");
-      grid.className = "overview-grid";
-
-      for (var i = 0; i < sections.length; i++) {
-        (function (s) {
-          var val = (patient.data && patient.data[s.id]) ? patient.data[s.id] : "";
-          var isAllergy = s.id === "allergies";
-          var isExamen = s.id === "examen";
-          var allergySt = isAllergy ? getAllergyStatus(patient) : null;
-
-          var card = document.createElement("div");
-          card.className = "overview-card" +
-            (isAllergy && allergySt.state === "allergy" ? " allergy-active" : "") +
-            (isAllergy && allergySt.state === "none" ? " allergy-clear" : "");
-          card.setAttribute("data-section", s.id);
-
-          var head = document.createElement("div");
-          head.className = "overview-card-head";
-
-          var cTitle = document.createElement("span");
-          cTitle.className = "overview-card-title";
-          cTitle.textContent = s.title;
-
-          var cardActions = document.createElement("div");
-          cardActions.className = "overview-card-actions";
-
-          if (isAllergy) {
-            var lbl = document.createElement("label");
-            lbl.className = "no-allergy-check compact" + (allergySt.state === "none" ? " checked" : "");
-            var chk = document.createElement("input");
-            chk.type = "checkbox";
-            chk.checked = allergySt.state === "none";
-            chk.addEventListener("change", function () { setNoAllergy(patient, chk.checked); });
-            lbl.appendChild(chk);
-            lbl.appendChild(document.createTextNode("Aucune allergie"));
-            cardActions.appendChild(lbl);
-          }
-
-          var openBtn = document.createElement("button");
-          openBtn.type = "button";
-          openBtn.className = "overview-open-btn";
-          openBtn.tabIndex = -1;
-          openBtn.textContent = "Agrandir";
-          openBtn.addEventListener("click", function () { selectTab(s.id, "start"); });
-
-          cardActions.appendChild(openBtn);
-          head.appendChild(cTitle);
-          head.appendChild(cardActions);
-          card.appendChild(head);
-
-          if (isExamen) {
-            card.appendChild(buildVitalsGrid(patient, true));
-          }
-
-          var ta = document.createElement("textarea");
-          ta.className = "overview-textarea";
-          ta.placeholder = isAllergy && allergySt.state === "none" ? "Aucune allergie connue..." : "Rien de saisi...";
-          ta.value = val;
-          ta.addEventListener("input", function () { handleFieldUpdate(patient, s.id, ta.value); });
-
-          card.appendChild(ta);
-          grid.appendChild(card);
-        })(sections[i]);
-      }
-
-      setChildren(host, [grid]);
+      renderOverviewPanel(patient, host);
       return;
     }
 
@@ -3679,12 +7232,9 @@ kbd {
     var currentVal = (patient.data && patient.data[sec.id]) ? patient.data[sec.id] : "";
     var isAllergy = sec.id === "allergies";
     var isExamen = sec.id === "examen";
-    var allergySt = isAllergy ? getAllergyStatus(patient) : null;
-
     var panel = document.createElement("section");
-    panel.className = "tab-panel" +
-      (isAllergy && allergySt.state === "allergy" ? " allergy-active" : "") +
-      (isAllergy && allergySt.state === "none" ? " allergy-clear" : "");
+    panel.className = "tab-panel";
+    panel.setAttribute("data-tab-panel", sec.id);
 
     var pHead = document.createElement("div");
     pHead.className = "panel-header";
@@ -3696,20 +7246,6 @@ kbd {
     var pTools = document.createElement("div");
     pTools.className = "panel-tools";
 
-    if (isAllergy) {
-      var lbl = document.createElement("label");
-      lbl.id = "noAllergyLabel";
-      lbl.className = "no-allergy-check" + (allergySt.state === "none" ? " checked" : "");
-      var chk = document.createElement("input");
-      chk.type = "checkbox";
-      chk.id = "noAllergyCheckbox";
-      chk.checked = allergySt.state === "none";
-      chk.addEventListener("change", function () { setNoAllergy(patient, chk.checked); });
-      lbl.appendChild(chk);
-      lbl.appendChild(document.createTextNode("Aucune allergie"));
-      pTools.appendChild(lbl);
-    }
-
     var pHint = document.createElement("span");
     pHint.className = "panel-hint";
     pHint.textContent = "Tab / Shift+Tab : rubrique suivante/précédente";
@@ -3719,51 +7255,72 @@ kbd {
     pHead.appendChild(pTools);
     panel.appendChild(pHead);
 
+    if (isAllergy) {
+      var navSecsForAl = getOrderedClinicalSections();
+      var alIdx = 0;
+      for (var ak = 0; ak < navSecsForAl.length; ak++) {
+        if (navSecsForAl[ak].id === "allergies") { alIdx = ak; break; }
+      }
+      var alEd = buildAllergiesEditor(patient, {
+        chainTabs: true,
+        onNextTab: function () {
+          var nextIdx = (alIdx + 1) % navSecsForAl.length;
+          selectTab(navSecsForAl[nextIdx].id, "start");
+        },
+        onPrevTab: function () {
+          var prevIdx = (alIdx - 1 + navSecsForAl.length) % navSecsForAl.length;
+          selectTab(navSecsForAl[prevIdx].id, "end");
+        }
+      });
+      panel.appendChild(alEd.el);
+      setChildren(host, [panel]);
+      return;
+    }
+
+    activeMedEditorApi = null;
+
     if (isExamen) {
       panel.appendChild(buildVitalsGrid(patient, false));
     }
 
-    var textarea = document.createElement("textarea");
-    textarea.className = "tab-textarea";
-    textarea.placeholder = isAllergy
-      ? (allergySt.state === "none"
-          ? "Aucune allergie connue — saisir ici pour en déclarer une..."
-          : "Saisir les allergies (médicaments, latex, alimentaires)...")
-      : isExamen
-        ? "Saisir l'examen clinique (cardio-pulmonaire, abdominal, neuro, cutané...)..."
-        : "Saisir : " + sec.title.toLowerCase() + "...";
-    textarea.value = currentVal;
-    textarea.setAttribute("aria-label", sec.title);
+    var placeholderText = isExamen
+      ? "Saisir l'examen clinique (cardio-pulmonaire, abdominal, neuro, cutané...)..."
+      : "Saisir : " + sec.title.toLowerCase() + "...";
 
-    textarea.addEventListener("input", function () {
-      handleFieldUpdate(patient, sec.id, textarea.value);
-    });
-
-    textarea.addEventListener("keydown", function (e) {
-      if (e.key === "Tab") {
-        if (isExamen && e.shiftKey) {
-          e.preventDefault();
-          var vitals = panel.querySelectorAll(".vital-input");
-          var lastVital = vitals[vitals.length - 1];
-          if (lastVital) {
-            lastVital.focus();
-            lastVital.select();
+    var editor = createRichEditor({
+      value: currentVal,
+      placeholder: placeholderText,
+      ariaLabel: sec.title,
+      onChange: function (md) {
+        handleFieldUpdate(patient, sec.id, md);
+      },
+      onKeyDown: function (e) {
+        if (e.key === "Tab") {
+          if (isExamen && e.shiftKey) {
+            e.preventDefault();
+            var vitals = panel.querySelectorAll(".vital-input");
+            var lastVital = vitals[vitals.length - 1];
+            if (lastVital) {
+              lastVital.focus();
+              lastVital.select();
+            }
+            return;
           }
-          return;
+          e.preventDefault();
+          var navSecs = getOrderedClinicalSections();
+          var secIdx = 0;
+          for (var k = 0; k < navSecs.length; k++) {
+            if (navSecs[k].id === sec.id) { secIdx = k; break; }
+          }
+          var nextIdx = e.shiftKey
+            ? (secIdx - 1 + navSecs.length) % navSecs.length
+            : (secIdx + 1) % navSecs.length;
+          selectTab(navSecs[nextIdx].id, e.shiftKey ? "end" : "start");
         }
-        e.preventDefault();
-        var secIdx = 0;
-        for (var k = 0; k < sections.length; k++) {
-          if (sections[k].id === sec.id) { secIdx = k; break; }
-        }
-        var nextIdx = e.shiftKey
-          ? (secIdx - 1 + sections.length) % sections.length
-          : (secIdx + 1) % sections.length;
-        selectTab(sections[nextIdx].id, e.shiftKey ? "end" : "start");
       }
     });
 
-    panel.appendChild(textarea);
+    panel.appendChild(editor.el);
     setChildren(host, [panel]);
   }
 
@@ -3865,10 +7422,25 @@ kbd {
       titleRow.appendChild(boxBadge);
     }
 
-    if (patient.age) {
+    var ageDisp = getPatientAgeDisplay(patient);
+    var dobFrHeader = patient.dob ? formatDobFr(patient.dob) : "";
+    if (ageDisp || dobFrHeader) {
       var ageBadge = document.createElement("span");
       ageBadge.className = "badge badge-age";
-      ageBadge.textContent = patient.age + " ans";
+      if (ageDisp) {
+        ageBadge.appendChild(document.createTextNode(ageDisp));
+        if (dobFrHeader) {
+          var dobSpan = document.createElement("span");
+          dobSpan.className = "dob-desktop";
+          dobSpan.textContent = "· " + dobFrHeader;
+          ageBadge.appendChild(dobSpan);
+        }
+      } else {
+        ageBadge.textContent = dobFrHeader;
+      }
+      if (dobFrHeader) {
+        ageBadge.title = "Né(e) le " + dobFrHeader;
+      }
       titleRow.appendChild(ageBadge);
     }
 
@@ -3889,19 +7461,14 @@ kbd {
     var allergyBadge = document.createElement("button");
     allergyBadge.type = "button";
     allergyBadge.id = "headerAllergyBadge";
-    if (allergySt.state === "allergy") {
-      allergyBadge.className = "badge badge-allergy";
-      allergyBadge.style.display = "inline-flex";
-      allergyBadge.textContent = "Allergie : " + allergySt.text.split("\n")[0].slice(0, 32);
-    } else if (allergySt.state === "none") {
-      allergyBadge.className = "badge badge-no-allergy";
-      allergyBadge.style.display = "inline-flex";
-      allergyBadge.textContent = "✓ Aucune allergie";
-    } else {
-      allergyBadge.className = "badge badge-allergy";
-      allergyBadge.style.display = "none";
-    }
-    allergyBadge.addEventListener("click", function () { selectTab("allergies", false); });
+    formatHeaderAllergyBadge(allergyBadge, allergySt);
+    allergyBadge.addEventListener("click", function () {
+      if (activeTab === OVERVIEW_TAB) {
+        openOverviewInlineEdit(patient, "allergies");
+      } else {
+        selectTab("allergies", false);
+      }
+    });
     titleRow.appendChild(allergyBadge);
 
     var trackerGrid = document.createElement("div");
@@ -3945,8 +7512,20 @@ kbd {
       }
     }, {passive: false});
 
-    for (var i = 0; i < sections.length; i++) {
+    var orderedTabs = getOrderedTabs();
+    for (var i = 0; i < orderedTabs.length; i++) {
       (function (s) {
+        if (s.isOverview) {
+          var overviewBtn = document.createElement("button");
+          overviewBtn.type = "button";
+          overviewBtn.className = "tab-btn overview-tab" + (activeTab === OVERVIEW_TAB ? " active" : "");
+          overviewBtn.setAttribute("data-tab", OVERVIEW_TAB);
+          overviewBtn.textContent = "Vue globale";
+          overviewBtn.title = "Afficher toutes les rubriques (Alt + V)";
+          overviewBtn.addEventListener("click", function () { selectTab(OVERVIEW_TAB, false); });
+          tabsBar.appendChild(overviewBtn);
+          return;
+        }
         var isAllergy = s.id === "allergies";
         var isExamen = s.id === "examen";
         var val = (patient.data && patient.data[s.id]) ? patient.data[s.id].trim() : "";
@@ -3955,11 +7534,12 @@ kbd {
 
         var cls = "tab-btn" + (activeTab === s.id ? " active" : "");
         if (isAllergy) {
-          if (allergySt.state === "allergy") cls += " has-content allergy-alert";
-          else if (allergySt.state === "none") cls += " has-content allergy-none";
+          if (allergySt.medState === "allergy") cls += " has-content allergy-alert";
+          else if (allergySt.medState === "none") cls += " has-content allergy-none";
+          else if (allergySt.hasOther) cls += " has-content";
         } else if (isExamen) {
-          if (val || hasVitals(patient)) cls += " has-content";
-        } else if (val) {
+          if (markdownToPlainText(val).trim() || hasVitals(patient)) cls += " has-content";
+        } else if (markdownToPlainText(val).trim()) {
           cls += " has-content";
         }
 
@@ -3968,17 +7548,8 @@ kbd {
         btn.innerHTML = '<span>' + s.short + '</span><span class="tab-dot"></span>';
         btn.addEventListener("click", function () { selectTab(s.id, false); });
         tabsBar.appendChild(btn);
-      })(sections[i]);
+      })(orderedTabs[i]);
     }
-
-    var overviewBtn = document.createElement("button");
-    overviewBtn.type = "button";
-    overviewBtn.className = "tab-btn overview-tab" + (activeTab === OVERVIEW_TAB ? " active" : "");
-    overviewBtn.setAttribute("data-tab", OVERVIEW_TAB);
-    overviewBtn.textContent = "Vue globale";
-    overviewBtn.title = "Afficher toutes les rubriques (Alt + V)";
-    overviewBtn.addEventListener("click", function () { selectTab(OVERVIEW_TAB, false); });
-    tabsBar.appendChild(overviewBtn);
 
     // 3. Panneau actif
     var panelHost = document.createElement("div");
@@ -3998,31 +7569,56 @@ kbd {
 
   // ===== EXPORT / IMPORT MANUELS =====
   function exportBackup() {
-    var dataStr = JSON.stringify({patients: patients, activePatient: activePatient}, null, 2);
-    var blob = new Blob([dataStr], {type: "application/json"});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "urgences_patients_" + new Date().toISOString().slice(0, 10) + ".json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showSnackbar("Sauvegarde JSON téléchargée");
+    setSaveStatus("syncing", "Export JSON...", "Synchro…", "Préparation de l'export JSON...");
+    try {
+      var dataStr = JSON.stringify(buildStoragePayload(), null, 2);
+      var blob = new Blob([dataStr], {type: "application/json"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "urgences_patients_" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setSaveStatus(
+        "synced",
+        linkedFileHandle ? "JSON synchro" : "Enregistré",
+        linkedFileHandle ? "JSON" : "OK",
+        "Export JSON téléchargé à " + formatTime(Date.now())
+      );
+      showSnackbar("Sauvegarde JSON téléchargée");
+    } catch (e) {
+      setSaveStatus("error", "Erreur export", "Erreur", "Impossible d'exporter le fichier JSON");
+      showSnackbar("Erreur lors de l'export JSON");
+    }
   }
 
   function importBackup(event) {
     var file = event.target.files && event.target.files[0];
     if (!file) return;
+    setSaveStatus("syncing", "Import JSON...", "Synchro…", "Import de " + file.name + "...");
     var reader = new FileReader();
     reader.onload = function (e) {
       try {
         applyLoadedJsonText(e.target.result);
-        if (linkedFileHandle) writeLinkedFile();
+        if (linkedFileHandle) {
+          writeLinkedFile();
+        } else {
+          setSaveStatus("synced", "Enregistré", "OK", "Importé (" + file.name + ") à " + formatTime(Date.now()));
+        }
         showSnackbar("Dossiers importés avec succès");
       } catch (err) {
-        showSnackbar("Erreur : fichier JSON invalide");
+        var msg = (err && err.message && err.message.indexOf("version 2") !== -1)
+          ? err.message
+          : "Erreur : fichier JSON invalide";
+        setSaveStatus("error", "Erreur import", "Erreur", msg);
+        showSnackbar(msg);
       }
+    };
+    reader.onerror = function () {
+      setSaveStatus("error", "Erreur lecture", "Erreur", "Impossible de lire le fichier " + file.name);
+      showSnackbar("Impossible de lire le fichier JSON");
     };
     reader.readAsText(file);
     event.target.value = "";
@@ -4062,7 +7658,7 @@ kbd {
     document.getElementById("btnReconnectJson").addEventListener("click", reconnectStoredJson);
     document.getElementById("btnUnlinkJson").addEventListener("click", unlinkJson);
 
-    document.getElementById("themeToggleBtn").addEventListener("click", cycleTheme);
+    document.getElementById("btnSettings").addEventListener("click", openSettingsModal);
     document.getElementById("btnPrintAll").addEventListener("click", printAllPatients);
     document.getElementById("btnHelp").addEventListener("click", openHelpModal);
     document.getElementById("btnExport").addEventListener("click", exportBackup);
@@ -4076,8 +7672,25 @@ kbd {
     document.getElementById("btnPrintActive").addEventListener("click", printActivePatient);
     document.getElementById("btnCopyActive").addEventListener("click", copyActivePatient);
     document.getElementById("btnEditActive").addEventListener("click", editActivePatient);
+    document.getElementById("saveStatus").addEventListener("click", function () {
+      showSnackbar(lastSyncDetail);
+    });
 
     document.getElementById("patientForm").addEventListener("submit", handlePatientSubmit);
+    var dobInputEl = document.getElementById("inputDob");
+    if (dobInputEl) {
+      dobInputEl.addEventListener("input", syncAgeFromDobInput);
+      dobInputEl.addEventListener("change", syncAgeFromDobInput);
+    }
+    var ageInputEl = document.getElementById("inputAge");
+    if (ageInputEl) {
+      ageInputEl.addEventListener("input", function () {
+        if (dobInputEl && dobInputEl.value) {
+          dobInputEl.value = "";
+        }
+        setDobHint("", false);
+      });
+    }
     document.getElementById("btnCancelPatient").addEventListener("click", closePatientModal);
     document.getElementById("patientModal").addEventListener("click", function (e) {
       if (e.target === this) closePatientModal();
@@ -4097,6 +7710,30 @@ kbd {
       if (e.target === this) closeHelpModal();
     });
 
+    document.getElementById("btnCloseSettings").addEventListener("click", closeSettingsModal);
+    document.getElementById("settingsModal").addEventListener("click", function (e) {
+      if (e.target === this) closeSettingsModal();
+    });
+    document.getElementById("btnResetTabOrder").addEventListener("click", resetTabOrder);
+
+    var themeOptBtns = document.querySelectorAll("#settingsThemeGroup [data-theme-opt]");
+    for (var ti = 0; ti < themeOptBtns.length; ti++) {
+      (function (btn) {
+        btn.addEventListener("click", function () {
+          applyTheme(btn.getAttribute("data-theme-opt"));
+        });
+      })(themeOptBtns[ti]);
+    }
+
+    var copyOptBtns = document.querySelectorAll("#settingsCopyGroup [data-copy-opt]");
+    for (var ci = 0; ci < copyOptBtns.length; ci++) {
+      (function (btn) {
+        btn.addEventListener("click", function () {
+          setCopyFormat(btn.getAttribute("data-copy-opt"));
+        });
+      })(copyOptBtns[ci]);
+    }
+
     // Swipe horizontal mobile
     var touchStartX = 0;
     var touchStartY = 0;
@@ -4105,7 +7742,7 @@ kbd {
 
     contentEl.addEventListener("touchstart", function (e) {
       if (e.touches.length !== 1) return;
-      touchIgnored = !!(e.target && e.target.closest && e.target.closest(".tabs-bar"));
+      touchIgnored = !!(e.target && e.target.closest && e.target.closest(".tabs-bar, .rich-toolbar"));
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
     }, {passive: true});
@@ -4115,7 +7752,7 @@ kbd {
       var dx = e.changedTouches[0].clientX - touchStartX;
       var dy = e.changedTouches[0].clientY - touchStartY;
       if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.45) {
-        var tabIds = sections.map(function (s) { return s.id; }).concat([OVERVIEW_TAB]);
+        var tabIds = tabOrder.slice();
         var idx = tabIds.indexOf(activeTab);
         var nextIdx = dx < 0
           ? (idx + 1) % tabIds.length
@@ -4133,14 +7770,31 @@ kbd {
     // Raccourcis clavier + Échap
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
-        closePatientModal();
-        closeHelpModal();
+        var pm = document.getElementById("patientModal");
+        var hm = document.getElementById("helpModal");
+        var sm = document.getElementById("settingsModal");
+        var hadModal = (pm && pm.classList.contains("open")) ||
+                       (hm && hm.classList.contains("open")) ||
+                       (sm && sm.classList.contains("open"));
+        if (hadModal) {
+          closePatientModal();
+          closeHelpModal();
+          closeSettingsModal();
+          return;
+        }
+        if (activeTab === OVERVIEW_TAB && overviewEditingId !== null) {
+          e.preventDefault();
+          closeOverviewInlineEdit();
+        }
         return;
       }
       if (!e.altKey) return;
       var key = (e.key || "").toLowerCase();
 
-      if (key === "n") {
+      if (key === ",") {
+        e.preventDefault();
+        openSettingsModal();
+      } else if (key === "n") {
         e.preventDefault();
         openPatientModal(null);
       } else if (key === "f" || key === "k") {
@@ -4161,19 +7815,28 @@ kbd {
         if (activePatient) selectTab("examen", "start");
       } else if (key === "v") {
         e.preventDefault();
-        if (activePatient) selectTab(activeTab === OVERVIEW_TAB ? "motif" : OVERVIEW_TAB, false);
+        if (activePatient) {
+          if (activeTab === OVERVIEW_TAB) {
+            var targetTab = (lastClinicalTab && hasSectionId(lastClinicalTab))
+              ? lastClinicalTab
+              : getOrderedClinicalSections()[0].id;
+            selectTab(targetTab, false);
+          } else {
+            selectTab(OVERVIEW_TAB, false);
+          }
+        }
       } else if (key === "h") {
         e.preventDefault();
         openHelpModal();
       } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         if (!activePatient) return;
         e.preventDefault();
-        var tabIds = sections.map(function (s) { return s.id; }).concat([OVERVIEW_TAB]);
+        var tabIds = tabOrder.slice();
         var idx = tabIds.indexOf(activeTab);
         var nextIdx = e.key === "ArrowRight"
           ? (idx + 1) % tabIds.length
           : (idx - 1 + tabIds.length) % tabIds.length;
-        selectTab(tabIds[nextIdx], "start");
+        selectTab(tabIds[nextIdx], tabIds[nextIdx] === OVERVIEW_TAB ? false : "start");
       } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
         var list = getFilteredAndSortedPatients();
@@ -4195,8 +7858,50 @@ kbd {
       bindEvents();
       loadData();
     } catch (err) {
-      setSaveStatus("Erreur init : " + err.message, true);
+      setSaveStatus("error", "Erreur init", "Erreur", "Erreur init : " + err.message);
     }
+  }
+
+  if (window.location && window.location.search && window.location.search.indexOf("selftest=1") !== -1) {
+    window.__dpTest = {
+      SCHEMA_VERSION: SCHEMA_VERSION,
+      STORAGE_KEY: STORAGE_KEY,
+      COPY_FORMAT_KEY: COPY_FORMAT_KEY,
+      IDB_NAME: IDB_NAME,
+      OVERVIEW_TAB: OVERVIEW_TAB,
+      DEFAULT_TAB_ORDER: DEFAULT_TAB_ORDER.slice(),
+      getActiveTab: function () { return activeTab; },
+      getActivePatient: function () { return findPatient(activePatient); },
+      normalizeTabOrder: normalizeTabOrder,
+      getOrderedTabs: getOrderedTabs,
+      getOrderedClinicalSections: getOrderedClinicalSections,
+      buildStoragePayload: buildStoragePayload,
+      applyLoadedJsonText: applyLoadedJsonText,
+      selectTab: selectTab,
+      setSaveStatus: function () { return setSaveStatus.apply(null, arguments); },
+      saveData: saveData,
+      buildPrintPatientNode: buildPrintPatientNode,
+      computeAgeParts: computeAgeParts,
+      formatDobFr: formatDobFr,
+      getPatientAgeDisplay: getPatientAgeDisplay,
+      escapeHtml: escapeHtml,
+      markdownToHtml: markdownToHtml,
+      htmlToMarkdown: htmlToMarkdown,
+      markdownToPlainText: markdownToPlainText,
+      sanitizePastedHtml: sanitizePastedHtml,
+      toggleMarkdownCheckbox: toggleMarkdownCheckbox,
+      createRichEditor: createRichEditor,
+      getCopyFormat: getCopyFormat,
+      setCopyFormat: setCopyFormat,
+      formatPatientForCopy: formatPatientForCopy,
+      getAllergyStatus: getAllergyStatus,
+      setNoMedAllergy: setNoMedAllergy,
+      getOverviewEditingId: function () { return overviewEditingId; },
+      openSettingsModal: openSettingsModal,
+      closeSettingsModal: closeSettingsModal,
+      moveTabInOrder: moveTabInOrder,
+      resetTabOrder: resetTabOrder
+    };
   }
 
   if (document.readyState === "loading") {
